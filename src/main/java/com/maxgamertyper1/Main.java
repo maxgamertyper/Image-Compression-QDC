@@ -34,14 +34,26 @@ public class Main {
         Path in = null, out = null;
         String mode = args[0];
 
+        //config options
+        boolean cornersEnabled = CompressionConfig.DEFAULT.cornersEnabled();
+        int minRectangleArea = CompressionConfig.DEFAULT.minRectangleArea();
+        int minShapeSize = CompressionConfig.DEFAULT.minShapeSize();
+
         for (int i = 1; i < args.length; i++) {
             switch (args[i].toLowerCase()) {
                 case "-quiet" -> Logger.setLevel(Logger.QUIET_LEVEL);
-                case "-verbose" -> Logger.setLevel(Logger.VERBOSE_LEVEL);
-                case "-dump" -> Logger.setLevel(Logger.DUMP_LEVEL);
+                case "-verbose", "-v" -> Logger.setLevel(Logger.VERBOSE_LEVEL);
+                case "-dump", "-vv" -> Logger.setLevel(Logger.DUMP_LEVEL);
                 case "-in"  -> in  = resolvePath(valueAfter(args, i++));
                 case "-out" -> out = resolvePath(valueAfter(args, i++));
                 case "-overwrite" -> overwrite = true;
+                case "--min-rectangle-area" -> minRectangleArea = Integer.parseInt(valueAfter(args, i++));
+                case "--min-shape-size" -> minShapeSize = Integer.parseInt(valueAfter(args, i++));
+                case "--corners-enabled" -> cornersEnabled = true;
+                case "-c", "--config" -> {
+                    printConfigHelp();
+                    return;
+                }
                 case "-h", "--help" -> {
                     printHelp();
                     return;
@@ -52,9 +64,10 @@ public class Main {
         if (in == null) {fail("Missing -in <file>"); return;}
 
         Logger.verbose("Log level: " + Logger.getLevel());
+        CompressionConfig config = new CompressionConfig(cornersEnabled, minRectangleArea, minShapeSize);
 
         switch (mode) {
-            case "encode"      -> encode(in, out, overwrite);
+            case "encode"      -> encode(in, out, overwrite, config);
             case "decode"      -> decode(in, out, overwrite);
             case "disassemble" -> disassemble(in, out, overwrite);
             default            -> fail("Unknown command: " + mode);
@@ -93,11 +106,11 @@ public class Main {
         return Path.of(base + newExtension).toAbsolutePath().normalize();
     }
 
-    public static void encode(Path inFilePath, Path outFilePath, boolean overwrite) throws IOException {
+    public static void encode(Path inFilePath, Path outFilePath, boolean overwrite, CompressionConfig config) throws IOException {
         if (outFilePath == null) outFilePath = defaultOutput(inFilePath,"qdc");
         checkConflictingPaths(inFilePath, outFilePath, overwrite);
 
-        EncodingManager manager = new EncodingManager(inFilePath, outFilePath);
+        EncodingManager manager = new EncodingManager(inFilePath, outFilePath, config);
         manager.encodeFile();
     }
 
@@ -140,13 +153,42 @@ public class Main {
         System.out.println("  -out <file>       Path to save the processed output file");
         System.out.println("  -overwrite        Overwrite the output file if it already exists");
         System.out.println("  -quiet            Disable progress reports (only print error messages)");
-        System.out.println("  -verbose          Enable detailed progress and configuration logs");
-        System.out.println("  -dump             Enable deep debug logging (includes raw pixel/filter data)");
+        System.out.println("  -verbose, -v      Enable detailed progress and configuration logs");
+        System.out.println("  -dump, -vv        Enable deep debug logging (includes raw pixel/filter data)");
+        System.out.println("\n==============================================================================");
+
+        System.out.println("\nHelp Commands:");
         System.out.println("  -h, --help        Display this help menu and exit");
+        System.out.println("  -c, --config      Displays the config help menu and exit");
         System.out.println("\n==============================================================================");
 
         System.out.println("\nExample:");
         System.out.println("  java -jar qdc.jar encode -verbose -in test.png -out output.qdc\n");
+        System.out.println("\n==============================================================================");
+    }
+
+    public static void printConfigHelp() {
+        System.out.println("\n===== Quadralized Data Codec Configuration =====");
+        System.out.println("Usage: java -jar qdc.jar encode -in <input-file> [config options]");
+        System.out.println("\n==============================================================================");
+
+        System.out.println("\nRectangle Options:");
+        System.out.println("  --min-rectangle-area    Smallest rectangle area (width x height) to keep");
+        System.out.println("                          Smaller ones are stored as isolated pixels");
+        System.out.println("                          Value: whole number of pixels (default: 8)");
+        System.out.println();
+        System.out.println("  --min-shape-size        Shapes with fewer pixels than this skip processing");
+        System.out.println("                          and are stored as isolated pixels");
+        System.out.println("                          Value: whole number of pixels (default: 8)");
+        System.out.println("                          Only changes output if above --min-rectangle-area");
+        System.out.println("\n==============================================================================");
+
+        System.out.println("\nExperimental Options:");
+        System.out.println("  --corners-enabled       Enable corner encoding (WIP, does not work yet)");
+        System.out.println("\n==============================================================================");
+
+        System.out.println("\nExample:");
+        System.out.println("  java -jar qdc.jar encode -in test.png --min-rectangle-area 8");
         System.out.println("\n==============================================================================");
     }
 }

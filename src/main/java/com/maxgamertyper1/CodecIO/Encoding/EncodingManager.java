@@ -20,10 +20,12 @@ import java.util.Arrays;
 public class EncodingManager {
     private final Path inFilePath;
     private final Path outFilePath;
+    private final CompressionConfig config;
 
-    public EncodingManager(Path inFilePath, Path outFilePath) {
+    public EncodingManager(Path inFilePath, Path outFilePath, CompressionConfig config) {
         this.inFilePath = inFilePath;
         this.outFilePath = outFilePath;
+        this.config = config;
     }
 
     static String formatSize(long bytes) {
@@ -107,7 +109,7 @@ public class EncodingManager {
         }
 
         Logger.setTime();
-        SpatialCompressor compressor = new SpatialCompressor(chunkedImage, CompressionConfig.DEFAULT);
+        SpatialCompressor compressor = new SpatialCompressor(chunkedImage, config);
         CompressedImageRepresentative compressedImage = compressor.QuadralizedDataCompressed();
         compressedImage.sortChannelOrder();
         Logger.info("Finished compressing image file!");
@@ -141,7 +143,7 @@ public class EncodingManager {
         Logger.info("Starting to encode file!");
         Logger.setTime();
 
-        QDCEncoder encoder = new QDCEncoder(compressedImage, outFilePath, CompressionConfig.DEFAULT);
+        QDCEncoder encoder = new QDCEncoder(compressedImage, outFilePath, config);
 
         encoder.writeMetadata();
         Logger.verbose("Wrote file metadata!");
