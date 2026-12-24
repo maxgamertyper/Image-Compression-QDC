@@ -36,6 +36,7 @@ public class Main {
 
         for (int i = 1; i < args.length; i++) {
             switch (args[i].toLowerCase()) {
+                case "-quiet" -> Logger.setLevel(Logger.QUIET_LEVEL);
                 case "-verbose" -> Logger.setLevel(Logger.VERBOSE_LEVEL);
                 case "-dump" -> Logger.setLevel(Logger.DUMP_LEVEL);
                 case "-in"  -> in  = resolvePath(valueAfter(args, i++));
@@ -50,9 +51,7 @@ public class Main {
         }
         if (in == null) {fail("Missing -in <file>"); return;}
 
-        Logger.info("Using Info output!");
-        Logger.verbose("Using Verbose output!");
-        Logger.dump("Using Dump output!", () -> "");
+        Logger.verbose("Log level: " + Logger.getLevel());
 
         Logger.logTime();
         switch (mode) {
@@ -138,7 +137,6 @@ public class Main {
         Logger.setTime();
         ImageRepresentative paethImage = PaethProcessor.paethEncode(image);
         Logger.info("Finished Paeth Encoding image pixel data!");
-        Logger.logTime();
 
         Logger.verbose("Paeth Encoding Output: ");
         for (ColorChannel channel : paethImage.getColorChannels()) {
@@ -147,7 +145,6 @@ public class Main {
                     paethImage.getInitialPixels()[paethImage.getChannelIndex(channel.getChannelType())]);
 
             Logger.dump("Paeth Values:\n", () -> Arrays.toString(channel.getChannelData()));
-            Logger.verbose("\n");
         }
         //NOTE: had to adjust initial pixel length since it needs to be set before, related to above note
 
@@ -172,7 +169,6 @@ public class Main {
             int[] correspondingColors = channel.getChannelIsolatedCorrespondingColor();
             Logger.verbose("Corresponding Colors: " + correspondingColors.length);
             Logger.dump("Color Data:\n", () -> Arrays.toString(correspondingColors));
-            Logger.verbose("\n");
         }
 
         Logger.setTime();
@@ -205,7 +201,6 @@ public class Main {
             int[] correspondingColors = channel.getCorrespondingIsolatedValues();
             Logger.verbose("Corresponding Colors: " + correspondingColors.length);
             Logger.dump("Color Data:\n", () -> Arrays.toString(correspondingColors));
-            Logger.verbose("\n");
         }
 
         Logger.info("Starting to encode file!");
