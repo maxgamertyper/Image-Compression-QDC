@@ -141,6 +141,7 @@ public class Main {
         System.out.println("\nOptional Options:");
         System.out.println("  -out <file>       Path to save the processed output file");
         System.out.println("  -overwrite        Overwrite the output file if it already exists");
+        System.out.println("  -quiet            Disable progress reports (only print error messages)");
         System.out.println("  -verbose          Enable detailed progress and configuration logs");
         System.out.println("  -dump             Enable deep debug logging (includes raw pixel/filter data)");
         System.out.println("  -h, --help        Display this help menu and exit");
