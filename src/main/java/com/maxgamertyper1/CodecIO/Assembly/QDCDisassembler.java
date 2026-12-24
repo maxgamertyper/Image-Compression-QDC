@@ -2,6 +2,7 @@ package com.maxgamertyper1.CodecIO.Assembly;
 
 import com.maxgamertyper1.CodecIO.Decoding.*;
 import com.maxgamertyper1.CodecIO.Encoding.DataType;
+import com.maxgamertyper1.Logger;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
@@ -28,11 +29,24 @@ public class QDCDisassembler implements AutoCloseable {
         boolean isQDCFile = parser.checkFile();
 
         if (!isQDCFile) {
-            System.out.println("Error: not QDC file");
-            return;
+            System.err.println("Error: not QDC file");
+            throw new IOException("Not a QDC file");
         }
 
+        Logger.dump("Note: dump adds no extra info versus verbose in this mode, ",
+                () -> "since the output file is already a full breakdown");
+
+        Logger.info("Starting to disassemble file!");
+        Logger.setTime();
+
         DissassembleMetadata();
+
+        Logger.info("Disassembled metadata!");
+        Logger.logTime();
+
+        Logger.info("Disassembling channels!");
+        Logger.setTime();
+
         for (int i = 0; i < channelNames.length; i++) {
             processChannelMeta(i);
             processChannelData();
@@ -41,7 +55,16 @@ public class QDCDisassembler implements AutoCloseable {
             fileStream.newLine();
             fileStream.newLine();
         }
+
+        Logger.logTime();
+        Logger.info("Disassembled channels!");
+
+        Logger.setTime();
+        Logger.info("Disassembling tail!");
         processTail();
+        Logger.logTime();
+        Logger.info("Disassembled tail!");
+        Logger.wholeTime();
     }
 
     private void DissassembleMetadata() throws IOException {
@@ -82,6 +105,11 @@ public class QDCDisassembler implements AutoCloseable {
         writeWithNewLine("; =====================================================================================");
         fileStream.newLine();
         fileStream.flush();
+
+        Logger.verbose("Header: version " + compressionVersion.major() + "." + compressionVersion.minor()
+                + ", " + canvas.width() + "x" + canvas.height()
+                + ", channels " + Arrays.toString(channelNames)
+        );
     }
 
     private void processChannelMeta(int index) throws IOException {
@@ -104,6 +132,11 @@ public class QDCDisassembler implements AutoCloseable {
         writeOPCodeSwitch(parser.readExtendedOPCode(), false);
 
         fileStream.flush();
+
+        Logger.verbose(channelNames[index] + ": payload " + channelSizeInfo.payloadSize()
+                + ", trailing bits " + channelSizeInfo.trailingBits()
+                + ", unary " + Arrays.toString(unaryTable)
+        );
     }
 
     private void writeWithLocation(String text) throws IOException {
@@ -166,6 +199,8 @@ public class QDCDisassembler implements AutoCloseable {
         parser.logCursorLocaiton();
         DataType newType;
         int escapeBranch = 0;
+        int rectCount = 0;
+        int rawCount = 0;
 
 
         while (parser.hasMoreBits()) { // compare ending location and current, if theres more, continue
@@ -180,7 +215,11 @@ public class QDCDisassembler implements AutoCloseable {
                 writeOPCodeSwitch(newType, inOverride);
             } else {
                 int[] shapeValues = parser.processShape();
-                writeValueRead(shapeValues, parser.getCurrentType(), parser.isInOverride());
+                DataType currentShapeType = parser.getCurrentType();
+                writeValueRead(shapeValues, currentShapeType, parser.isInOverride());
+
+                if (currentShapeType == DataType.Rectangle) rectCount++;
+                if (currentShapeType == DataType.Raw) rawCount++;
 
                 if (shapeValues[shapeValues.length - 1] == 1 && parser.getCurrentType() == DataType.Corner) { // if override
                     parser.updateOverrideData(true);
@@ -189,6 +228,8 @@ public class QDCDisassembler implements AutoCloseable {
             }
         }
         fileStream.flush();
+
+        Logger.verbose("Records: " + rectCount + " rectangles, " + rawCount + " raw pixels");
     }
 
     private void channelTail() throws IOException {

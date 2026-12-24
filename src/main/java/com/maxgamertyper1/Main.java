@@ -30,7 +30,6 @@ public class Main {
             printHelp();
             System.exit(2);
         }
-        boolean verbose = false;
         boolean overwrite = false;
         Path in = null, out = null;
         String mode = args[0];
