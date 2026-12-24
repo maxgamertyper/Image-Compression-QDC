@@ -1,9 +1,11 @@
 package com.maxgamertyper1.CodecIO.Encoding;
 
+import com.maxgamertyper1.Logger;
 import com.maxgamertyper1.datatypes.ChannelColorTypes;
 import com.maxgamertyper1.imagereading.OriginalFileType;
 
 import java.io.*;
+import java.nio.file.Path;
 
 public class FormattedWriter implements Closeable {
     public static final byte COMPRESSION_VERSION_MAJOR = 0;
@@ -18,8 +20,8 @@ public class FormattedWriter implements Closeable {
     private byte flagByte;
 
 
-    public FormattedWriter(String outFile) throws FileNotFoundException {
-        FileOutputStream fileStream = new FileOutputStream(outFile);
+    public FormattedWriter(Path outFile) throws FileNotFoundException {
+        FileOutputStream fileStream = new FileOutputStream(outFile.toFile());
         bufferStream = new BufferedOutputStream(fileStream);
         bitWriter = new RawBitWriter(bufferStream);
     }
@@ -75,7 +77,12 @@ public class FormattedWriter implements Closeable {
     }
 
     public void writeTail() throws IOException {
-        for (int byteLocation : channelSeekTable) {
+        for (int i = 0; i < channelSeekTable.length; i++) {
+            int channelIndex = i;
+            int byteLocation = channelSeekTable[i];
+            Logger.dump("Seek table:\n",
+                    () -> "channel " + channelIndex + " starts at byte " + byteLocation
+            );
             bitWriter.writeRawValue(byteLocation, 32); // writes the byte position and in order
         }
     }

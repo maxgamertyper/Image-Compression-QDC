@@ -1,5 +1,6 @@
 package com.maxgamertyper1.CodecIO.Encoding;
 
+import com.maxgamertyper1.Logger;
 import com.maxgamertyper1.compressor.CompressionConfig;
 import com.maxgamertyper1.datatypes.CompressedColorChannel;
 import com.maxgamertyper1.datatypes.CompressedImageRepresentative;
@@ -10,6 +11,7 @@ import com.maxgamertyper1.imagereading.PixelHelper;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Arrays;
 
 public class QDCEncoder {
@@ -19,7 +21,7 @@ public class QDCEncoder {
     private final CompressedImageRepresentative finalImage;
     private final ImageMeta metaData;
 
-    public QDCEncoder(CompressedImageRepresentative imageRepresentative, String outFile, CompressionConfig config) throws FileNotFoundException {
+    public QDCEncoder(CompressedImageRepresentative imageRepresentative, Path outFile, CompressionConfig config) throws FileNotFoundException {
         finalImage = imageRepresentative;
         metaData = finalImage.getMetaData();
 
@@ -58,6 +60,8 @@ public class QDCEncoder {
 
             fileWritter.finalizeMetadata(initialPixels);
         }
+        Logger.dump("Header:\n", () -> "width=" + metaData.width() + " height=" + metaData.height()
+                + " grayscale=" + metaData.grayscale() + " opaque=" + metaData.opaque());
     }
 
     public void preprocessChannel(CompressedColorChannel colorChannel) throws IOException {
@@ -67,7 +71,12 @@ public class QDCEncoder {
         }
 
         colorChannel.zigzagIsolated(); // turn the isolated values into zigzag form
+        Logger.dump("Zigzagged isolated values:\n",
+                () -> Arrays.toString(colorChannel.getCorrespondingIsolatedValues())
+        );
         int[] optimalUnary = calculateChannelUnary(colorChannel);
+        Logger.verbose("Optimal unary: " + Arrays.toString(optimalUnary));
+        Logger.verbose("First data type: " + colorChannel.getFirstType());
 
         //write the channel-META but not byte size, the formattedWriter will do that
         channelWriter.setData(colorChannel.getFirstType(), optimalUnary);
@@ -139,11 +148,21 @@ public class QDCEncoder {
                     (currentRectangle < rects.length && rects[currentRectangle].startingIndex() < rawIndexes[currentPixel]);
 
             if (takeRect) {
-                channelWriter.writeRectangleData(rects[currentRectangle++]);
+                RectangleRepresentative rect = rects[currentRectangle++];
+                Logger.dump("Write rect:\n", rect::toString);
+                channelWriter.writeRectangleData(rect);
             } else {
-                channelWriter.writeRawData(rawValues[currentPixel++]);
+                int index = rawIndexes[currentPixel];
+                int value = rawValues[currentPixel++];
+                Logger.dump("Write isolated:\n", () -> "index=" + index + " value=" + value);
+                channelWriter.writeRawData(value);
             }
         }
+
+        Logger.verbose(
+                "Channel " + channel.getChannelColorType() + ": wrote "
+                + rects.length + " rectangles, " + rawValues.length + " isolated pixels"
+        );
 
         try (fileWritter) {
             fileWritter.writeChannel(channelWriter.getByteStream(), channelWriter.lastEmptyBits(), channel.getChannelColorType());
