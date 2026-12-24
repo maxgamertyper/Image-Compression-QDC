@@ -24,23 +24,23 @@ public final class Logger {
         return level;
     }
 
-    static void info(String msg)    { System.out.println(msg); }
-    static void verbose(String msg) { if (level >= VERBOSE_LEVEL) System.out.println("  " + msg); }
-    static void dump(String head, Supplier<String> msg) {
+    public static void info(String msg)    { System.out.println(msg); }
+    public static void verbose(String msg) { if (level >= VERBOSE_LEVEL) System.out.println("  " + msg); }
+    public static void dump(String head, Supplier<String> msg) {
         if (level >= DUMP_LEVEL) System.out.println(head + msg.get());
     }
 
-    static void logTime() {
+    public static void logTime() {
         long durationNano = System.nanoTime() - previousTime;
         setTime();
         System.out.println("Time taken: " + durationNano + " ns {" + durationNano/1_000_000.0 + " ms}");
     }
 
-    static void setTime() {
+    public static void setTime() {
         previousTime = System.nanoTime();
     }
 
-    static void wholeTime() {
+    public static void wholeTime() {
         long durationNano = System.nanoTime() - startTime;
         System.out.println("Total time taken so far: " + durationNano + " ns {" + durationNano/1_000_000.0 + " ms}");
     }

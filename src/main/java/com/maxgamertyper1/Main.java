@@ -214,10 +214,13 @@ public class Main {
         QDCEncoder encoder = new QDCEncoder(compressedImage, outFilePath, CompressionConfig.DEFAULT);
 
         encoder.writeMetadata();
+        Logger.verbose("Wrote file metadata!");
         for (int i = 0; i < compressedImage.getCompressedChannels().length; i++) {
             encoder.processChannel(i);
+            Logger.verbose("Finished Proccessing channel: " + i);
         }
         encoder.finalizeFile();
+        Logger.verbose("Finalized encoded file!");
 
         Logger.info("Finished encoding image file!");
         Logger.logTime();

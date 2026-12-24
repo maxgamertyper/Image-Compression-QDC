@@ -39,4 +39,9 @@ public record RectangleRepresentative(
     public boolean betterThan(RectangleRepresentative other) {
         return (long) area() * other.storageCost() > (long) other.area() * storageCost();
     }
+
+    @Override
+    public String toString() {
+        return "RectangleRepresentative[width=" + width + ", height=" + height  + ", startingIndex=" + startingIndex + ", value=" + value + "]";
+    }
 }

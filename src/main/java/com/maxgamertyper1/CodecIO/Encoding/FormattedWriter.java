@@ -1,5 +1,6 @@
 package com.maxgamertyper1.CodecIO.Encoding;
 
+import com.maxgamertyper1.Logger;
 import com.maxgamertyper1.datatypes.ChannelColorTypes;
 import com.maxgamertyper1.imagereading.OriginalFileType;
 
@@ -76,7 +77,12 @@ public class FormattedWriter implements Closeable {
     }
 
     public void writeTail() throws IOException {
-        for (int byteLocation : channelSeekTable) {
+        for (int i = 0; i < channelSeekTable.length; i++) {
+            int channelIndex = i;
+            int byteLocation = channelSeekTable[i];
+            Logger.dump("Seek table:\n",
+                    () -> "channel " + channelIndex + " starts at byte " + byteLocation
+            );
             bitWriter.writeRawValue(byteLocation, 32); // writes the byte position and in order
         }
     }
