@@ -42,3 +42,4 @@ bin/
 ### testing Images that might have copyright on them idk ###
 TestingData/
 *.class
+CompressionTesting/*.png

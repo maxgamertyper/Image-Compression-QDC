@@ -7,10 +7,7 @@ import com.maxgamertyper1.datatypes.records.EdgeMapHolder;
 import com.maxgamertyper1.datatypes.records.RectangleRepresentative;
 import com.maxgamertyper1.imagereading.ImageMeta;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.BitSet;
-import java.util.Comparator;
+import java.util.*;
 
 import static com.maxgamertyper1.imagereading.PixelHelper.*;
 
@@ -159,6 +156,28 @@ public class SpatialCompressor {
         return new CornerDataRepresentative(indexDelta, pixelChunk.startingIndex, flagMask, pixelChunk.getColorValue(), metaData.width());
     }
 
+    private boolean overlaps(RectangleRepresentative a, RectangleRepresentative b) {
+        int w = metaData.width();
+        int ax = a.startingIndex() % w, ay = a.startingIndex() / w;
+        int bx = b.startingIndex() % w, by = b.startingIndex() / w;
+        return ax < bx + b.width() &&  // a starts before b ends (colomn)
+                bx < ax + a.width() && // b before a (colomn)
+                ay < by + b.height() && // same as above but rows
+                by < ay + a.height();
+    }
+
+    private RectangleRepresentative bestForCorner(CornerPoint corner, PixelChunk pixelChunk, EdgeMapHolder EMH, BitSet blockedPixels) {
+        int index = corner.index();
+        int flag = corner.flagmask();
+
+        RectangleRepresentative[] longs = CalculateLongRectangles(EMH, index, flag, pixelChunk, blockedPixels, metaData);
+        if (longs.length == 1) return longs[0];
+
+        RectangleRepresentative best = longs[0].betterThan(longs[1]) ? longs[0] : longs[1];
+        RectangleRepresentative square = CalculateSquare(EMH, index, flag, pixelChunk, blockedPixels);
+        return square.betterThan(best) ? square : best;
+    }
+
     public ArrayList<RectangleRepresentative> RectangleCreator(PixelChunk pixelChunk, byte[] flagHolder, ShapeUnionFind shapeOrganizer, EdgeMapHolder EMH, BitSet blockedPixels) { // greedy algorith
         int area = pixelChunk.getTotalArea();
 
@@ -171,51 +190,31 @@ public class SpatialCompressor {
             blockedPixels.clear(index);
         }
 
+        HashMap<CornerPoint, RectangleRepresentative> cornerCache = new HashMap<>();
+
         while (area > 0) {
-            // find the optimal rectangle
-            RectangleRepresentative currentGlobalBest = new RectangleRepresentative(0, 0, 1, 0);
+            RectangleRepresentative best = new RectangleRepresentative(0, 0, 1, 0);
 
-            for (CornerPoint processingCorner : processingList) {
-                int cornerIndex = processingCorner.index();
-
-                int flag = processingCorner.flagmask();
-
-                RectangleRepresentative[] longRectangles = CalculateLongRectangles(EMH, cornerIndex, flag, pixelChunk, blockedPixels, metaData);
-
-                if (longRectangles.length == 1) {
-                    currentGlobalBest = longRectangles[0];
-                    break;
+            for (CornerPoint corner : processingList) {
+                RectangleRepresentative cachedRectangle = cornerCache.get(corner);
+                if (cachedRectangle == null) {
+                    cachedRectangle = bestForCorner(corner, pixelChunk, EMH, blockedPixels);
+                    cornerCache.put(corner, cachedRectangle);
                 }
-
-                RectangleRepresentative localKingRect = longRectangles[1]; // the initial wide rectangle (wide gets priority)
-
-                RectangleRepresentative longRectangle = longRectangles[0];
-
-                if (longRectangle.betterThan(localKingRect)) {
-                    localKingRect = longRectangle;
-                }
-
-                RectangleRepresentative squareCalculation = CalculateSquare(EMH, cornerIndex, flag, pixelChunk, blockedPixels);
-
-                // is square better?
-                if (squareCalculation.betterThan(localKingRect)) {
-                    localKingRect = squareCalculation;
-                }
-
-                // is this local king better than the other ones?
-                if (localKingRect.betterThan(currentGlobalBest)) {
-                    currentGlobalBest = localKingRect;
-                }
+                if (cachedRectangle.betterThan(best)) best = cachedRectangle;
             }
 
-            if (currentGlobalBest.area() == 0) {
+            if (best.area() == 0) {
                 throw new IllegalStateException("No rectangle found, " + area + " pixels uncovered");
             }
 
             // process the rectangle
-            area -= currentGlobalBest.area();
-            processBestRectangle(currentGlobalBest, processingList, blockedPixels);
-            returnHolder.add(currentGlobalBest);
+            area -= best.area();
+            processBestRectangle(best, processingList, blockedPixels);
+            returnHolder.add(best);
+
+            RectangleRepresentative placed = best;
+            cornerCache.values().removeIf(r -> overlaps(r, placed));
         }
 
         return returnHolder;

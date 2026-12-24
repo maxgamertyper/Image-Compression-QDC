@@ -1657,3 +1657,6 @@ then those split also
 11/21/26:
 I FIXED IT, IT WORKS, ITS ALIVE!
 I forgot to make the same fix in the rectangle code to the square code and that was literally the only issue
+
+12/24/26:
+Holy, i added the caching and its genuinley like 5x faster.
