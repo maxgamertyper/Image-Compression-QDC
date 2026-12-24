@@ -53,7 +53,6 @@ public class Main {
 
         Logger.verbose("Log level: " + Logger.getLevel());
 
-        Logger.logTime();
         switch (mode) {
             case "encode"      -> encode(in, out, overwrite);
             case "decode"      -> decode(in, out, overwrite);

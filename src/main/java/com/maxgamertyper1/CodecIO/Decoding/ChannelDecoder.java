@@ -1,6 +1,7 @@
 package com.maxgamertyper1.CodecIO.Decoding;
 
 import com.maxgamertyper1.CodecIO.Encoding.DataType;
+import com.maxgamertyper1.Logger;
 import com.maxgamertyper1.imagereading.ImageMeta;
 import com.sun.nio.sctp.InvalidStreamException;
 
@@ -31,12 +32,18 @@ public class ChannelDecoder {
     }
 
     public void processChannelMeta() throws IOException {
-        parser.readChannelSizeData();
+        ChannelSizeInfo channelInfo = parser.readChannelSizeData();
 
         parser.loadUnaryTable();
         parser.getUnaryTable();
 
         parser.readExtendedOPCode();
+
+        Logger.verbose("Received payload size: " + channelInfo.payloadSize()
+                + ", trailing bits: " + channelInfo.trailingBits()
+                + ", unary table: " + Arrays.toString(parser.getUnaryTable())
+                + ", starting code: " + parser.getCurrentType().name()
+        );
         //genuinley just load the stuff into the parser since i dont need it here, i just need shapes
     }
 
@@ -48,6 +55,7 @@ public class ChannelDecoder {
             if (parser.prepareNextLength()) { // set the value length and return if its an escape or not
                 //ESCAPE code (not overflow, already handled)
                 parser.processEscape();
+                Logger.dump("Escape, now reading: ", () -> String.valueOf(parser.getCurrentType()));
 
                 //op code switch from escape here
             } else {
@@ -70,17 +78,23 @@ public class ChannelDecoder {
     }
 
     private void shapeDispatcher(int[] shapeValues, DataType dataType) throws UnsupportedOperationException { // this will need override data later i guess
-
         if (dataType == DataType.Raw) {
+            Logger.dump("Raw: ", () -> "index=" + headPointer
+                    + " value=" + shapeValues[COLOR_POSITON]
+            );
             handleRawData(shapeValues[COLOR_POSITON]); // auto un-zigzaged
         } else if (dataType == DataType.Rectangle) {
+            Logger.dump("Rect: ", () -> "index=" + headPointer
+                    + " w=" + shapeValues[WIDTH_POSITON]
+                    + " h=" + shapeValues[HEIGHT_POSITON]
+                    + " value=" + shapeValues[COLOR_POSITON]
+            );
             handleRectangleData(shapeValues[COLOR_POSITON],shapeValues[WIDTH_POSITON],shapeValues[HEIGHT_POSITON]);
         } else if (dataType == DataType.Corner) {
             throw new UnsupportedOperationException("Corner Encoding not yet implemented");
         } else {
             throw new UnsupportedOperationException("Unknown Shape type Encoding not yet implemented");
         }
-
     }
 
     private void advanceHead() {
@@ -111,7 +125,9 @@ public class ChannelDecoder {
 
     public void processChannelTail()  throws IOException, IllegalStateException {
         int firstClearPixel = processedMap.nextClearBit(0);
-        if (firstClearPixel < metaData.flatsize()) throw new IllegalStateException("Did not recieve full pixel data, some pixel(s) [" + firstClearPixel + "] was not proccessed; Abandoning");
+        if (firstClearPixel < metaData.flatsize()) throw new IllegalStateException("Did not receive full pixel data, first missing pixel: " + firstClearPixel + " was not processed; Abandoning");
+
+        Logger.verbose("All " + metaData.flatsize() + " pixels processed");
 
         parser.readHash();
         System.out.println("ADLER CHANNEL HASH NEEDS IMPLEMENTATION");

@@ -58,6 +58,7 @@ public class QDCDisassembler implements AutoCloseable {
 
         Logger.logTime();
         Logger.info("Disassembled channels!");
+        Logger.logTime();
 
         Logger.setTime();
         Logger.info("Disassembling tail!");

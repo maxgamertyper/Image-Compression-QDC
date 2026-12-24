@@ -1,5 +1,6 @@
 package com.maxgamertyper1.CodecIO.Decoding;
 
+import com.maxgamertyper1.Logger;
 import com.maxgamertyper1.compressor.PaethProcessor;
 import com.maxgamertyper1.datatypes.ChannelColorTypes;
 import com.maxgamertyper1.imagereading.ImageMeta;
@@ -34,19 +35,27 @@ public class QDCDecoder implements AutoCloseable {
     }
 
     public void decode() throws DataFormatException, IOException {
-        metaData = getMetaData();
+        Logger.info("Starting to decode file!");
+        Logger.setTime();
 
-        boolean validMetaData = checkMetaDataHash();
-        if (!validMetaData) throw new DataFormatException("File metdata hash did not match calculated hash, abandoning");
+        metaData = getMetaData();
+        if (!checkMetaDataHash())
+            throw new DataFormatException("File metadata hash did not match calculated hash, abandoning");
+
+        Logger.verbose("Read metadata: " + metaData.width() + "x" + metaData.height()
+                + ", " + channelCount + " channels");
 
         imagePixels = new int[metaData.flatsize()];
-
         if (metaData.opaque()) {
             Arrays.fill(imagePixels, 0xFF000000);   // fill alpha channel with 255
         }
 
+        Logger.logTime();
+        Logger.info("Finished decoding metadata!");
+
         for (int i = 0; i < channelCount; i++) {
             ChannelColorTypes channelColor = ChannelColorTypes.getChannelColor(metaData.grayscale(),metaData.opaque(),i);
+            Logger.verbose("Decoding channel: " + channelColor);
 
             ChannelDecoder channelManager = new ChannelDecoder(metaData, QDCParser); // trying to make it easy to thread later
             channelManager.processChannelMeta();
@@ -58,8 +67,17 @@ public class QDCDecoder implements AutoCloseable {
 
             concatenateChannelData(pixelData, channelColor);
         }
+        Logger.info("Finished decoding channels");
+        Logger.logTime();
+
         processTail();
+        Logger.info("Finished decoding tail!");
+        Logger.logTime();
+
         finalizeImageFile();
+        Logger.info("Finished writing file!");
+        Logger.logTime();
+        Logger.wholeTime();
     }
 
     private ImageMeta getMetaData() throws IOException {
@@ -107,7 +125,7 @@ public class QDCDecoder implements AutoCloseable {
     }
 
     private void processTail() throws IOException {
-        System.out.println("Tail Processing really should have seeks calculated at the start and then the hash is all");
+        System.out.println("TODO: tail processing should calculate seeks at the start and check the hash");
     }
 
     private void concatenateChannelData(int[] channelData, ChannelColorTypes channelColor) throws IOException {
@@ -124,7 +142,7 @@ public class QDCDecoder implements AutoCloseable {
             case Red -> bitShiftCount = 16;
             case Green -> bitShiftCount = 8;
             case Blue  -> bitShiftCount = 0;
-            default -> throw new IllegalArgumentException("erm how did you even get an unknown channel color this far?");
+            default -> throw new IllegalArgumentException("Unknown channel color: " + channelColor);
         }
 
         for (int i=0; i < imagePixels.length ; i++) {
@@ -142,14 +160,18 @@ public class QDCDecoder implements AutoCloseable {
         int width = metaData.width();
         int height = metaData.height();
 
-        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        int type = metaData.opaque() ? BufferedImage.TYPE_INT_RGB : BufferedImage.TYPE_INT_ARGB;
+        BufferedImage image = new BufferedImage(width, height, type);
         image.setRGB(0, 0, width, height, imagePixels, 0, width);
 
-        ImageIO.write(image, metaData.fileType().name().toLowerCase(), outFile);
+        String format = metaData.fileType().name().toLowerCase();
+        if (!ImageIO.write(image, format, outFile)) {
+            throw new IOException("No image writer for format: " + format);
+        }
     }
 
     @Override
     public void close() {
-        System.out.println("Erm, an error occured, idk what should go here tbh");
+        // this needs something maybe, im not sure what to put here
     }
 }

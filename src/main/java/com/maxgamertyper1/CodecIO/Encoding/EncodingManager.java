@@ -51,9 +51,8 @@ public class EncodingManager {
                         "Flatsize: " + metaData.flatsize() + '\n' +
                         "Original Name: " + metaData.metaImageName() + '\n' +
                         "Original Type: " + metaData.fileType() + '\n' +
-                        "Original Size: " + Files.size(inFilePath)
+                        "Original Size: " + Files.size(inFilePath) + " bytes"
         );
-        Logger.logTime();
 
         ArrayList<String> channels = new ArrayList<String>();
         for (ColorChannel channel : image.getColorChannels()) {
@@ -72,6 +71,7 @@ public class EncodingManager {
         Logger.setTime();
         ImageRepresentative paethImage = PaethProcessor.paethEncode(image);
         Logger.info("Finished Paeth Encoding image pixel data!");
+        Logger.logTime();
 
         Logger.verbose("Paeth Encoding Output: ");
         for (ColorChannel channel : paethImage.getColorChannels()) {
@@ -147,7 +147,7 @@ public class EncodingManager {
         Logger.verbose("Wrote file metadata!");
         for (int i = 0; i < compressedImage.getCompressedChannels().length; i++) {
             encoder.processChannel(i);
-            Logger.verbose("Finished Proccessing channel: " + i);
+            Logger.verbose("Finished Processing channel: " + i);
         }
         encoder.finalizeFile();
         Logger.verbose("Finalized encoded file!");
