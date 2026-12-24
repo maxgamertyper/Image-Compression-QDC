@@ -9,7 +9,7 @@ public final class Logger {
 
     private static int level = INFO_LEVEL; // 0 - normal, 1 - verbose, 2 - dump
     private static long previousTime = System.nanoTime();
-    private static long startTime = System.nanoTime();
+    private static final long startTime = System.nanoTime();
 
 
     public static void setLevel(int newLevel) {
@@ -32,12 +32,16 @@ public final class Logger {
 
     static void logTime() {
         long durationNano = System.nanoTime() - previousTime;
-        previousTime = System.nanoTime();
+        setTime();
         System.out.println("Time taken: " + durationNano + " ns {" + durationNano/1_000_000.0 + " ms}");
+    }
+
+    static void setTime() {
+        previousTime = System.nanoTime();
     }
 
     static void wholeTime() {
         long durationNano = System.nanoTime() - startTime;
-        System.out.println("Entire Time taken: " + durationNano + " ns {" + durationNano/1_000_000.0 + " ms}");
+        System.out.println("Total time taken so far: " + durationNano + " ns {" + durationNano/1_000_000.0 + " ms}");
     }
 }
