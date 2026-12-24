@@ -4,13 +4,14 @@ package com.maxgamertyper1.compressor;
 
 public record CompressionConfig(
         boolean cornersEnabled,
-        int minRectangleSize
+        int minRectangleArea,
+        int minShapeSize
 ) {
-    public static final CompressionConfig DEFAULT = new CompressionConfig(false, 5);
+    public static final CompressionConfig DEFAULT = new CompressionConfig(false, 8, 8); // arbitrary
 
-    public static final CompressionConfig OLD = new CompressionConfig(true, 5);
+    public static final CompressionConfig OLD = new CompressionConfig(true, 8, 8); // arbitrary
 
     public CompressionConfig {  // compact constructor: validate once
-        if (minRectangleSize < 1) throw new IllegalArgumentException("minRectangleSize must be >= 1");
+        if (minRectangleArea < 1) throw new IllegalArgumentException("minRectangleArea must be >= 1");
     }
 }

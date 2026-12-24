@@ -2,8 +2,8 @@ from PIL import Image
 import numpy as np
 from rich import print
 
-IMAGE1_FILE = "Lenna.png"
-IMAGE2_FILE = "outputTest.png"
+IMAGE1_FILE = "decoded.png"
+IMAGE2_FILE = "test.png"
 
 #checks parent directory by default as well
 #fyi: files in this directory are kind of bad since they're just here for testing

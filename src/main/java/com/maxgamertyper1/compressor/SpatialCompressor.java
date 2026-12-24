@@ -67,7 +67,7 @@ public class SpatialCompressor {
                 boolean useRectangles = PixelChunkUseRectangles(pixelChunk.convexCorners, shapeOrganizer.getContinuity(startingIndex), shapeOrganizer.getHoles(startingIndex));
                 int[] indexBucket = shapeOrganizer.getIndexGrouping(pixelChunk.startingIndex);
 
-                if (indexBucket.length < config.minRectangleSize()) {
+                if (indexBucket.length < config.minShapeSize()) {
                     for (int index : indexBucket) {
                         finalIsolatedIndexes.add(index);
                         IsolatedIndexesValues.add(pixelChunk.getColorValue());
@@ -79,7 +79,19 @@ public class SpatialCompressor {
                     // NOTE: should probably not do this to make speed better tbh
                     ArrayList<RectangleRepresentative> brokenChunk = RectangleCreator(pixelChunk, flagHolder, shapeOrganizer, cardinalMaps, blockedPixels);
 
-                    finalRectangleHolder.addAll(brokenChunk);
+                    for (RectangleRepresentative rect : brokenChunk) {
+                        if (rect.area() >= config.minRectangleArea()) {
+                            finalRectangleHolder.add(rect);
+                            continue;
+                        }
+                        // too small: turn its pixels back into isolated ones
+                        for (int row = 0; row < rect.height(); row++) {
+                            for (int col = 0; col < rect.width(); col++) {
+                                finalIsolatedIndexes.add(rect.startingIndex() + row * metaData.width() + col);
+                                IsolatedIndexesValues.add(pixelChunk.getColorValue());
+                            }
+                        }
+                    }
                 } else {
                     CornerDataRepresentative holder = CalculateCornerData(pixelChunk, CCC.getComputedFlags());
                     finalCornerHolder.add(holder);
