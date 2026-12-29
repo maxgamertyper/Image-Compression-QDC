@@ -107,7 +107,7 @@ public class Main {
     }
 
     public static void encode(Path inFilePath, Path outFilePath, boolean overwrite, CompressionConfig config) throws IOException {
-        if (outFilePath == null) outFilePath = defaultOutput(inFilePath,"qdc");
+        if (outFilePath == null) outFilePath = defaultOutput(inFilePath,".qdc");
         checkConflictingPaths(inFilePath, outFilePath, overwrite);
 
         EncodingManager manager = new EncodingManager(inFilePath, outFilePath, config);
