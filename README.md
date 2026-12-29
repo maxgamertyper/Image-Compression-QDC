@@ -3,6 +3,11 @@
 A lossless image codec written in Java. It takes PNG or JPG images, encodes them
 into a custom `.qdc` format, and decodes them back.
 
+![How QDC encodes an image](docs/pipeline.gif)
+
+Gray means the pixel matched Paeth's prediction exactly. White and black
+mark positive and negative differences.
+
 ## Quick Links
 - [How It Works](#how-it-works)
 - [Get Started](#get-started)
@@ -12,6 +17,7 @@ into a custom `.qdc` format, and decodes them back.
 - [Technical Documentation](#technical-documentation)
 - [Future Improvements](#future-improvements)
 - [Development Process](#development-process)
+- [Why I Built This](#why-i-built-this)
 - [License](#license)
 
 ## How It Works
@@ -21,8 +27,6 @@ into a custom `.qdc` format, and decodes them back.
 3. Group matching values into connected shapes.
 4. Break larger shapes into rectangles and store the rest as isolated pixels.
 5. Bit-pack the result into a `.qdc` file.
-
-![How QDC encodes an image](docs/pipeline.gif)
 
 ### System Architecture
 
@@ -44,7 +48,7 @@ flowchart TD
 
 ## Get Started
 
-Install the latest release version or clone the repository and build it using gradle.
+Install the latest release version or clone the repository and build it using Gradle.
 
 Then cd into the directory of the qdc jar file.
 
@@ -151,6 +155,17 @@ encountered throughout development.
 All of my notes while developing are stored in [planningblog.txt](PlanningDirectory/PlanningBlog.txt).
 
 For more visuals and connections to the blog check the [PlanningDirectory](PlanningDirectory)
+
+## Why I Built This
+
+This started as an attempt to turn images into equations, like z = x + y,
+where z is the color and x and y are the pixel coordinates. I hadn't learned
+Calculus 3 yet, so somewhere along the way I pivoted to data compression.
+I wanted to experiment with bit-level operations and make image files smaller
+where I could. What I learned most is that I really like low-level work, and
+it has made me far more interested in computer engineering. The most enjoyable part
+was watching the decoder take what looks like random
+bits, basically just one huge number, and turn it back into an image.
 
 ## License
 
