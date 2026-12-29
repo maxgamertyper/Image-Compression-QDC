@@ -3,6 +3,8 @@
 A lossless image codec written in Java. It takes PNG or JPG images, encodes them
 into a custom `.qdc` format, and decodes them back.
 
+![How QDC encodes an image](docs/pipeline.gif)
+
 ## How it works
 
 1. Split the image into color channels.
