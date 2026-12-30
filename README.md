@@ -28,6 +28,8 @@ mark positive and negative differences.
 4. Break larger shapes into rectangles and store the rest as isolated pixels.
 5. Bit-pack the result into a `.qdc` file.
 
+For more specifics, check out [docs/COMPRESSION.md](docs/COMPRESSION.md)
+
 ### System Architecture
 
 ```mermaid
