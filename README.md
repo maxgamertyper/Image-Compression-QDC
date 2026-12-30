@@ -138,7 +138,9 @@ For a full example, see [docs/yellow_square_qdca.txt](docs/yellow_square_qdca.tx
 
 ## Technical Documentation
 
-Check out [docs/FORMAT.md](docs/FORMAT.md) for more specifics
+Check out [docs/FORMAT.md](docs/FORMAT.md) for more specifics on the file format.
+
+Check out [docs/DECODING.md](docs/DECODING.md) for more specifics on how decoding works.
 
 ## Future Improvements
 
