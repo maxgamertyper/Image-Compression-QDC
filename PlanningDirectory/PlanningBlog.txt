@@ -1,14 +1,20 @@
+Development Notes
+
+This document is an informal, chronological record of QDC's development.
+It includes preliminary ideas, abandoned approaches, debugging notes, and design changes.
+Some entries describe concepts that are not part of the current implementation.
+
+
 double preface: this was a project originally meant to convert images into lines (quadratics, linears, etc.) so the starting part up until i'd bet march is about that
 
-preface: i think this could be done way easier with a fourier transform but im a junior in hs so idk how to do those
-
+preface: i think this could be done way easier with a Fourier transform
 
 2/3/2026
 Starting blog:
 
-So I need to find the starting coordinate for each color (exculde the most prominent)
+So I need to find the starting coordinate for each color (exclude the most prominent)
 
-Incase something is filled, we need to find the top and bottom parts of it along with the left and right bounds
+In case something is filled, we need to find the top and bottom parts of it along with the left and right bounds
 
 First idea is to search top down (starting at the left to determine the left bound) and find the top and bottom bounds
     Once a color is found, it'll store that number in a variable (top bound since its top->down)
@@ -21,12 +27,7 @@ Then the next step would be to check the next pixel for the same color in all di
     IN ADDITION CHECK IF ITS TILL FILLED WITH ONE COLOR, IF NOT FIND A NEW TOP
     if all pixels end in a dead-end that'll be considered the right-bound
 
-Time to code ts!
-I do have a lot of school work tho
-
-Ima take a break till after my SATs since those are pretty damn important - 2/13/2026
-I might work on it every so often though, im not sure
-
+Time to code!
 
 2/19/26
 I made the first search of the pixel iterator work so that it grabs upper and lower bounds of each color
@@ -37,64 +38,57 @@ I'm thinking of making a class that links critical points and marks the derivati
 
 2/21/26
 changed the VerticalBoundaries method so that it'll also find horizontal boundaries that way I won't have to check every single point to find the derivative
-I've come up with a 2nd kind of conversion type so maybe I'll make another project for that (basically an equation for the derivative of the color, idr know how to explain it)
+I've come up with a 2nd kind of conversion type so maybe I'll make another project for that (basically an equation for the derivative of the color)
 
 Also started the DerivativeDataHandler since all the other stuff seems to be working
 the horizontal extremea allow me to find the upper and lower bounds without needing to check all the points so
-i lwk dont know if i need them or not now that i think about it
-im not sure
+i don't know if i need them or not now that i think about it
 
 2/23/26
 I just realised i kinda have all the data i need with just this vertical test and can check for it relatively easily
 so i am going to delete this derivative code and write it better
 
 I think im going to try to group the lines by finding "merge", "divergence", and maybe "bounce" points to represent intersections
-then i'll subdivide each line into its x-range and extrema grouping to find the derivative then to try and form an equation for it
-I'm going to sleep though since im tired and need to think about this some more.
+then I'll subdivide each line into its x-range and extrema grouping to find the derivative then to try and form an equation for it
 
 2/24/26
-made the potential line seperator so that there is only one XValue per line. I.E each is a function
+made the potential line separator so that there is only one XValue per line. I.E each is a function
 now i need to make sure the XPoints are touching so i can link them to a line
 the issue is that sometimes they're not and its just a singular point
 so i was thinking about trying smth like a spotted line almost
 basically y = x*(x modulo 2) making it that only even numbers are shown and then replacing modulo 2 with the LCF
-but idk
+
 i might just make it leave single points as they are for now
 
 2/27/26
-Finishing up the line seperation so that concurrent Xs are grouped together
+Finishing up the line separation so that concurrent Xs are grouped together
 Looking it up and I can combine 2 linear equations into an ABS by using
 LaTEX: \frac{\left(m_{1}+m_{2}\right)}{2}\left(x-h\right)+\frac{\left(m_{2}-m_{1}\right)}{2}\left|x-h\right|+k
-so i'll do that
+so I'll do that
 Using that and a Min or Max I can jump between abs functions at their zeros
 
 2/28/26
-lwk, im gonna switch to doing the partial derivatives first since they don't seem that hard to code from what i know
-if i have c_x and c_y i can get c(x,y) so ts lwk seems easy
+im gonna switch to doing the partial derivatives first since they don't seem that hard to code from what i know
+if i have c_x and c_y i can get c(x,y) so it seems easy
 
 3/5/26
-finished finals, time for sat study time
-I think for the derivative method i won't reinvent the wheel and instead i'll use a parabola regressor if thats avaliable here in java
+I think for the derivative method i won't reinvent the wheel and instead I'll use a parabola regressor if that's available here in java
 
-3/28/26 (warning: yappa-tron [probably because this is the only free time ill get for another while (mid-april prob)])
-I have decided to move more towards this silly little plan me and my friends Astro_void and Mintysharky came up with for college apps which is to host a website that changes images into this format
-So i've come up with the QDC compression algorithm to run the images in and compress them into a new format (QCI)
+3/28/26
+Im going to switch to a kind of file format and try to host it on a website i think.
+So I've come up with the QDC compression algorithm to run the images in and compress them into a new format (QCI)
 QDC is Quadralized Data Codec
 I'm sure there's an official name for this kind of compression but i made this up on the spot
-originally i had an algorithim that estimated points with a linear line
-but it was more encryption because it didnt really shrink the data size; just obscured it
-So i'll be working on the backend
-SAT coming up soon
-uhhh
-FBLA states coming up next week actually
-hopefully i can get into MIT with these cool projects and scores
-I really like algorithmic development mr MIT, please accept me, thanks, max
+originally i had an algorithm that estimated points with a linear line
+but it was more encryption because it didn't really shrink the data size; just obscured it
+So I'll be working on the backend
 
-Later:
+Later in the day:
 I was thinking i could include a greyscale mode to make save even more data on grayscale images
-metadata info: signature, height, width (may be not necessary; we'll see), original file type (1 or 0), maybe some of the default metadata like author name, description, and copyright just to be safe
+metadata info: signature, height, width (may be not necessary; we'll see), original file type (1 or 0),
+maybe some of the default metadata like author name, description, and copyright just to be safe
 it might look really good if i also make it renderable by things like a canvas object or smth (or a custom htmnl object)
-i think im going to use a bit-stream as itll be smaller and probably "easier" to work with *compared to just normal bytes*
+i think im going to use a bit-stream as it'll be smaller and probably "easier" to work with *compared to just normal bytes*
 
 general format:
 signature
@@ -104,42 +98,41 @@ width
 payload
 
 
-the payload going to be sequential, but also kind of stupid (to deconstruct) lwk
+the payload is going to be sequential, but also kind of annoying (to deconstruct)
 *index data wont be included to make it smaller*
 
 payload format:
 R channel, G channel, B Channel, A Channel
 
-*Very subject to change btw*
+*Very subject to change*
 channel format:
 value, value, value, line or rectangle *whichever has more area then gets put in*
 
-*since it'll be more like a bit-stream so i can minimize size, i need to figure out how im seperating info; originally i was going to have 2 "payloads" so i might have to do that*
+*since it'll be more like a bit-stream so i can minimize size, i need to figure out how im separating info; originally i was going to have 2 "payloads" so i might have to do that*
 rectangle example:
 1, 4, 18,
 
 NOTE: figure out *mathematically* what the most efficient minimum rectangle size is!
 rn im just going to set it for having an area of 6
 new idea alert!
-also add possibilties for lines
+also add possibilities for lines
 
 
-side note: my code rn looks so buns i have like triple-nested for loops
+side note: my code rn looks really bad, triple-nested for loops
 so i know i need to fix that
 and im thinking of making a
-HashMap<Integer, ArrayList<ArrayList<ArrayList<Integer>>>> which looks absolutley *pardon my french* really damn stupid
+HashMap<Integer, ArrayList<ArrayList<ArrayList<Integer>>>> which could just maybe be simplified to something better
 So I'll need to remake this in a way more object-oriented way later
-explaining it to my friend, its reasonable why i need it, but its so ugly looking and stupid
+explaining it to my friend, its reasonable why i need it, but its not good coding by any means
 
 
-Yap sesh below where i figure the bit-stream format and file structure out
-OH IDEA FOR LINE 116:
+OH IDEA:
 RGB is 0(00000000)-255(11111111)
 so i have a byte-based payload where square or line info is represented as any missing number
 or maybe a length-prefixed bit area i.e 255 is (111 *prefix representing the next 8* 11111111) and 0 is (000 *meaning the next bit* 0) etc
-3rd or holy moly
+3rd or
 or a length-prefixed byte area i.e it tells me the size of every number up till the next square and then it inserts it
-4th or insane holy moly *i think this is most optimal on average*
+4th or *i think this is most optimal on average*
 a length-prefixed byte area which is bit-prefixed so *the byte length index would be in the meta data ig*
 
 let byte-prefix length be 3
@@ -150,23 +143,22 @@ let byte-prefix length be 3
 {} = bit indexing
 
 (001)[{000}1{010}101{010}111]
-and if theres extra fill information i can set it as 0s since the index will specify how much is next
+and if there's extra fill information i can set it as 0s since the index will specify how much is next
 it could interpret it as a 000 like the next bit though
-uhhh
+
 i could add a counting like
 byte amount, bit padding (000 for no bits and 111 for 7 bits *8 bits would be a full byte*)
 but that wastes a lot of bits...
-hmmmm
 
-holy insane 5th and probably the solution im looking for OR
-OR i bit-prefix the bit-prefix
+
+5th and probably the solution im looking for
+i bit-prefix the bit-prefix
 meta data would have to contain the largest size and every index would need to be set to that size
-*unoptimal btw*
 so maybe i have some code?
 OK after about an hour of pondering, this is the final *i think* most optimal solution
 
 3 "word" types
-bit-ant-pre *short for bit antecendant-prefix* {}
+bit-ant-pre *short for bit antecedent-prefix* {}
 bit-pre *short for bit prefix* ()
 bit *just a bit; 1 or 0* []
 
@@ -202,24 +194,23 @@ there are 3 reading modes: Master, Variable (has square version too), and Data
 reading always starts as master where the 16 bytes of metadata are read
 while reading, the variable command is set and the Initial variable size is set
 the master reads the next *ant-pre variable* bits for the bit-ant-pre
-it then goes into Data mode where Commands dont need to be checked as its raw data
+it then goes into Data mode where Commands don't need to be checked as its raw data
 once the data ends, master takes over
 data block end means that a rectangle should be inserted *its built sequentially*
 master checks for a variable command *if one is found it goes into square variable for its length*
 Master goes into data and reads the information
 then goes back to where it left off in the literal values
 repeat
-once its done it reads the tail and verifys the results with the sha-256 hash
+once its done it reads the tail and verifies the results with the sha-256 hash
 ill go into more detail once i actually need to code this part!
 
 4/4/26:
-I've started writing down ideas in my phone (holy nerd btw)
-I got #1 for FBLA SLC so now i need to work on SAT and then ill half-work on this APES exam because its shouldnt be too hard
-so theoretically i can start finalizing things at around 4/16/26 and coding
+I've started writing down ideas in my phone
+theoretically i can start finalizing things at around 4/16/26 and coding
 
 4/5/26:
-uhhh since im going to use delta encoding, im going to need to find what im doing it relative to
-maybe do something like png and average it and store the result or smth
+since im going to use delta encoding, im going to need to find what im doing it relative to
+maybe do something like png and average it and store the result
 the only issue would be things like huge jumps
 so
 maybe store that as a normal value
@@ -228,7 +219,7 @@ unless its from 0 to 255 where the value is 255
 so i think its fine to just store the delta
 BUT ACTUALLY
 the delta could be negative
-which would mean an extra bit (ewww)
+which would mean an extra bit
 ill probably do a prediction thing like png so (top+left)/2 rounded down = delta
 and then group that info
 
@@ -238,17 +229,11 @@ I might add a 9-bit section in the metadata for a solid alpha image
 and only 1 if its not uniform
 
 I coded the delta calculations in the QDC and made it more object-oriented (ColorChannel and ImageRepresentative classes)
-im going to go work on other stuff now!
-SAT wednesday so im a little scared but we hope i do good; im hoping 1520+ but ideally 1550+
-my practices have been averaging 1520 so i should be ok
 
 4/13/26:
-bruh i keep taking these sats and only getting a 1520 or 1510 just give me something else
-my test is in 2 days and im just really hoping for around a 1550
-
 i checked that the paeth encoding works and it does
 im now thinking about how to quadralize the image
-basically the "issue" im running into is that the first color is stored normally "ewww"
+basically the "issue" im running into is that the first color is stored normally
 so if an image is one color (like my testing image) it'd need to be 2 rectangles.
 SO
 im thinking that basically it works like the opcodes in the other sequence
@@ -257,7 +242,7 @@ basically
 1 -> index line; length of how many indexes it skips covers (would be closer to a loop than a rectangle)
 
 OR
-i could store the initial color at the very start and then label everything as 0 and thats it
+i could store the initial color at the very start and then label everything as 0 and that's it
 idk
 ill think about it
 
@@ -266,59 +251,44 @@ so basically
 the first byte of a channel is always the original initial size (maybe not set to zero in the encode though, just ignore)
 then have a check on rectangles for if a length x 1 is bigger to store than a length x width and a length x 1
 
-4/14/26
-wish me luck; sat time
-ill code later today as a kind of mind reset
-and then test day *gulp*
-
 4/15/26
-alright, its done...
-theres one math question i know i got wrong but the rest i feel were right
-*otherwise i wouldnt have picked them*
-im hoping for a 1550 with like 790 math
-so
-hopecore
-
 anyway coding time!
 
-add an oppacity bit to the metadata since most images are full 255 alpha so if the bit is 1 assume that
+add an opacity bit to the metadata since most images are full 255 alpha so if the bit is 1 assume that
 
-since grayscale is when RGB is all the same, i could do like a magentascale, yellowscale, and tealscale, but that seems incredibly niche and useless
+since grayscale is when RGB is all the same, i could do like a magenta scale, yellow scale, and teal scale, but that seems incredibly niche and useless
 im getting into the coding of the rectangles and its hard to figure out
 but im going to try
-finding the maximum length and heigh of concurrent areas at each diagonal and then if it ends itll loop over to it
+finding the maximum length and heigh of concurrent areas at each diagonal and then if it ends it'll loop over to it
 ok, i made it so that it makes right angles in a 180-degree rotated L shape
 now the method is finding lines that align with each other and then finding squares in there
 
-ts lwk might not be the method actually...
+this might not be the method actually...
 it might be better to make multiple split arrays of the indexes of the same values
 and then we can find squares that way
 
 V2 idea: since my data is sequential, theoretically, rectangles could overlap
 
-lwk just got a crazy idea
+just got an idea
 i isolate different chunks; i.e i check the bounds and then isolate it
 I can then find the max size shape in each chunk so like
-lets say theres a 3x12 vertical rectangle and then a 8x10 rectangle and then another 3x12 rectangle
+lets say there's a 3x12 vertical rectangle and then a 8x10 rectangle and then another 3x12 rectangle
 i'd isolate it
 then i'd check for the widest rectangle at x=1 which would be 14x10 which leaves 2 3x2 rectangles with it
 i could check for the tallest rectangle at x=1 which would be 3x12 which leaves the rest.
 i could check for the largest square at x=1 which would be 8x8 and leaves the rest.
 i could have it check every x and y value at the edge of the shape (middle would be way too much for 1, and for 2, just the outside would cover it)
-also the largest possible shape in a chunk would have to touch a boundary or else why not just expand it yknow
+also the largest possible shape in a chunk would have to touch a boundary or else why not just expand it
 
 every edge is inefficient tho....
 
 SINCE THE SHAPE HAS TO END AT EVERY CORNER, WE CAN JUST CHECK BEFORE EVERY CORNER
-holy guacamole
-and then we do a greedy algorithm so it cuts the chunk into the most efficient it can and then it takes the remaining chunks and does the same until theres 0 remaining
+This is actually a big revelation
+and then we do a greedy algorithm so it cuts the chunk into the most efficient it can and then it takes the remaining chunks and does the same until there's 0 remaining
 
-lwk might make the file signature
+might make the file signature
 3C 4D 41 58 41
-in ascii thats <MAXA
-which means MAXA is greater than
-and guess what! im MAX A
-dab
+in ASCII that's <MAXA
 
 
 made the color representative
@@ -327,14 +297,14 @@ thought of finding the chunk edge by doing a wall-follower but realized that it 
 im just going to do a BFS of every block because i cant think of another way *not optimal i know, maybe i can fix it later*
 
 OK!!!!
-its done and coded *only took like 5 hours* (holy debugging)
+its done and coded *only took like 5 hours* (debugging)
 but now i just have to make the rectangle algorithm and I should be done with the actual algorithm
 
 then i have to make the writer and reader
 I might add a bit to the metadata to indicate whether to use paeth or not since with a few colors it could actually make the image bigger
 
 4/16/26
-there might be something wrong with the BFS but i cant tell so im going to "flatten" the chunks into one object and seperate out individual items
+there might be something wrong with the BFS but i cant tell so im going to "flatten" the chunks into one object and separate out individual items
 Running the BFS twice seems really inefficient but IDK how to make it choose the optimal one without it
 
 for a checkerboard pattern I got a great result!
@@ -348,11 +318,11 @@ Color chunked:
 
 this shows my BFS is working correctly!
 
-So i dont have to run the BFS twice to check which is more efficient *ewwww*
-I made it calculate which has a higher channelconcurrency (more points interlinked *side by side* same as the BFS)
-so that way I dont have to run it twice and its just a loop over the paeth data and a loop over the raw data.
+So i don't have to run the BFS twice to check which is more efficient
+I made it calculate which has a higher channel concurrency (more points interlinked *side by side* same as the BFS)
+so that way I don't have to run it twice and its just a loop over the paeth data and a loop over the raw data.
 
-It does work, i have discord images.
+It kinda works...
 
 Uhh my chunks were being grouped ignoring color data so a chunk could have like
 left edge: 100
@@ -404,23 +374,23 @@ Top Edges: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
 which is very good!
 now im working on modifying stuff so that I can have a uniform alpha bit so that if its no transparency we can remove the channel
 
-Took some debugging but it wasnt too bad, basically just needed to delete a part of the channel and label that
+Took some debugging but it wasn't too bad, basically just needed to delete a part of the channel and label that
 works with non-full transparency images too
-so thats cool
+so that's cool
 
 im testing the chunk calculations of different image sizes to see their times and man does it scale big
 I'm guessing my algorithm has O(N^2) time complexity somewhere
 so we'll have to fix that once we start optimizing
 
 for a 1440p drawing it took about 6 seconds
-and for this 8k drawing its taking 2+ minutes which is really damn bad
+and for this 8k drawing its taking 2+ minutes which is really bad
 so maybe the complexities of the images are just super different or something
 but i need to lower this algorithmic time
 
 *this would probably mainly be for drawings like PNG because for photographs it'd take a while to compress*
 but maybe i could optimize it to run faster, idk
 
-I just micro-profiled it and its actually crazy
+I just micro-profiled it and its actually so much better
 everything up to the BFS takes like 400ms (mostly since its IO and has to read the image)
 
 Here's the common Lenna image's print statement (512x512)
@@ -446,25 +416,24 @@ Chunked:
 If i run it multiple times, the BFS is relatively consistent but everything else gets faster
 maybe once i finish the writing and decoding ill try to switch it to a wall-following encoding
 
-I think that the most inefficient part is probably chaning int to Integer so often
+I think that the most inefficient part is probably changing int to Integer so often
 so i might try to fix that
-additionally, hashset collisons or something but idk much about that
+additionally, hashset collisions or something but idk much about that
 
-think about turining it into a boolean[] where true is just if its visited
+think about turning it into a boolean[] where true is just if its visited
 might be faster
 should still be O(1) look up since arrays are
 
 You know maybe it'd be better to just store the outline of the shape
 since the inside would just be filled
-I dont think so though
 
 maybe ill try it eventually
 
 
 I made the PixelChunk class have a ton more data but it's all useful and I'd have to derive it later anyway
-by a ton more I meant more seperation; from corners and edges to corners and boxes
+by a ton more I meant more separation; from corners and edges to corners and boxes
 
-And i changed it so i dont need a PixelType class and made it just a boolean[] as flags
+And i changed it so i don't need a PixelType class and made it just a boolean[] as flags
 which then gets turned into an integer-mask where it's then used in a switch-case to determine the variable it goes into
 
 Example Print Statement:
@@ -482,16 +451,13 @@ Boxes:
 Ok, i need to fix this like stat
 i have so many conversions from int to Integer and back
 and the way the data is stored
-holy moly man
-ok
-whatever
 
 4/18/26
 i think im going to think about how to actually store where the corners are before i recode anything
 i want it to be where i can check where the bounds of a chunk is by putting in an x or y value
 so ill have to think about it
 
-I just redid the base of the BFS so that it has an initial size so it doesnt have to make a new array super often
+I just redid the base of the BFS so that it has an initial size so it doesn't have to make a new array super often
 idk if the calculation is good but whatever
 
 apparently there's this thing called a bitset and i could use that to mark what pixels are of a certain color
@@ -525,13 +491,13 @@ Chunked:
 so the flattening and the BFS is way faster
 which is good enough for me **for now**
 it is way more space efficient
-it doesnt use like 8gb of ram
+it doesn't use like 8gb of ram
 its closer to 3 now
 and its faster
 but i need it to be even faster
 so ill figure that out later
 
-I wonder if i could do something with multi-core processing since i havent done that
+I wonder if i could do something with multi-core processing since i haven't done that
 or multi-thread for that matter
 
 I changed the "chunk rate" print statement to a noise percent print statement so now it looks like this
@@ -539,17 +505,12 @@ Delta noise percent: 95.197784
 Color noise percent: 95.05535
 
 saved it to github for the first time
-idk how to like delete commits so
-if the images have copyright oh well
-ill figure it out later
 
-ok I'm going to change it so that i dont need the if statements and i can just change the flagmask
-cool that was pretty easy
-*should be more space efficient and it doesnt have to do a ton of computations*
+ok I'm going to change it so that i don't need the if statements and i can just change the flag mask
+*should be more space efficient and it doesn't have to do a ton of computations*
 
 ill go back and make the BFS more efficient later :C
 now i need to figure out how to do a lookup table for chunk edges
-ill do that tmrw as i have hw still
 
 4/22/26:
 NOTE: i was thinking that rather than the BFS I could potentially do a linear scan to get each top pixel and bottom pixel and then group them somehow
@@ -557,12 +518,12 @@ but ill implement that later i guess
 
 4/23/26:
 ok I'm going to try and implement this linear scan i thought of instead and see how that
-so it finds the flags supe easily, i dont want to scan over it again
+so it finds the flags super easily, i don't want to scan over it again
 so i need to think of how i can group them without another scan over it
 
 ok i thought of a way to group them inside a certain area but i'd need to do a while loop to find the bucket it belongs in
 it'd just be go left as far as possible always and then up until you get to a upper-left corner
-which wouldnt actually work
+which wouldn't actually work
 
 new solution idea
 i make the flags
@@ -605,7 +566,7 @@ i think it just needs some fixing, that or my BFS code was wrong, right now i ge
 Im going to make a test file that recreates the shapes found in the image with a specific color when only using color encoding
 
 but it can actually do the 8k image in like 4 seconds
-whereas before i waited like 6 minutes and it still didnt finish
+whereas before i waited like 6 minutes and it still didn't finish
 
 It looks like its not storing all edges so ill have to fix that
 Ok, I think it's actually correct now and maybe my BFS was off
@@ -630,10 +591,10 @@ Chunked:
 	 Actual Chunks: 87201; Isolated Indexes: 571817
 
 so It's way faster, but it gets different results which is weird, i fixed all the obvious issues I saw
-but it doesnt make sense that their different
-I added the test for the stuff but it looks correct, idk
+but it doesn't make sense that their different
+I added the test for the stuff but it looks correct
 This is 10x faster than the previous and 50x faster than the super old one *specifically on this image
-it can actually run the 8kDrawing now which is crazy
+it can actually run the 8kDrawing now which is awesome
 
 Image Data:
 Name: 8kDrawing.jpg
@@ -662,32 +623,32 @@ I'm going to push these changes *but leave the old code for safety* just in case
 4/24/26:
 I was thinking that i might be able to store it as a "histogram" so like each value is the height from the bottom
 Merging accidentally deleted all my images so whatever ig
-i went over the rectangle logic with my hb astro_void
-and we decided that we're going to store a edge map
+i went over the rectangle logic with my friend
+and we decided that an edge map is best
 and then find the closest and see if it intersects, you'll see and i'll hopefully explain better on the site
 
 right now im stopping the tall rectangle from bleeding into the next row, but i'm not sure if that's necessary
 
 4/25/26:
-potentially implement a manhattan circle type geometry so i can do basically a rotated rectangle
-I genuniley can't determine if I need to store concave angles
+potentially implement a Manhattan circle type geometry so i can do basically a rotated rectangle
+I genuinely can't determine if I need to store concave angles
 
 We determined that a corner can't be concave for 2 shapes at the same time (idk how to prove this)
-but thus we dont need to store them as long as the decoder reades everything and then starts to like fill in colors
+but thus we don't need to store them as long as the decoder reads everything and then starts to like fill in colors
 
-I'm not going to lie, rn it uses a metric ton of space like it's O(N) in space but the coefficient has got to be like 5 *which for like millions of pixels* is not good
+I'm not going to lie, it uses a metric ton of space like it's O(N) in space but the coefficient has got to be like 5 *which for like millions of pixels* is not good
 so after I get the rectangle and corner stuff coded, ill try to make it more efficient
 
 and then ill code the writer and then the decoder
 
 for the hole finder im going to check the area against its owners basically so its an O(N) search over the shape data
-it'd be most optimal to store data as O(N^2) for cpu fast lookups in a int[flatsize][flatsize] but a 1 trillion size array doesnt exactly seem optimal to say
+it'd be most optimal to store data as O(N^2) for cpu fast lookups in a int[flatsize][flatsize] but a 1 trillion size array doesn't exactly seem optimal to say
 so I think im going to flatten a hashmap key into a long so its (first 32 bits)(int of the "victim" shape) (second 32 bits)(int of the "holder" shape)
-and then ill iterate over the keys and split it apart again so i get the victim and the holder and how much perimiter, if the holder doesnt take up 100% of the perimiter, its not a hole
+and then ill iterate over the keys and split it apart again so i get the victim and the holder and how much perimeter, if the holder doesn't take up 100% of the perimeter, its not a hole
 
 New idea:
-instead of that i do a thing so its an IntArrayList and the int is the victim and then i just add the shapeID each time so i dont actually have to do any of that
-and then i just count how many times it aoccurs
+instead of that i do a thing so its an IntArrayList and the int is the victim and then i just add the shapeID each time so i don't actually have to do any of that
+and then i just count how many times it occurs
 
 bad news: that has a lot of GC overhead so no
 
@@ -697,22 +658,21 @@ otherwise it just sets the first one to the surrounder
 
 current issue, do i just mark it as a hole if the whole image is one color?
 as in all of it would be surrounded by a single shape (the edge)
-*holy literal edge case*
-im so funny...
+literal edge case
 
 
 i made the rectangle and square calculations but haven't tested or like set them up
 and i made the corner stuff but the same thing
-so i have like 500+ lines of code that just isnt tested
+so i have like 500+ lines of code that just isn't tested
 so
 ...
 
 
 4/30/26:
 
-im thinking of having a kind of rolling dictionary in the encoder and decoder, i think v1 will just be an entire dict and v2 can have a sliding windo for like 100 pixels
+im thinking of having a kind of rolling dictionary in the encoder and decoder, i think v1 will just be an entire dict and v2 can have a sliding window for like 100 pixels
 
-so for v1 heres how itll work:
+so for v1 here's how it'll work:
 
 there will be a default lookup table where the key = value
 and there will be a bitset for if that value has been set (will reset every 1000 pixels or smth in sliding window)
@@ -722,7 +682,7 @@ if the value has not been set, it does check for a key swap bit (1)
 
 the bit can be 2 things; 0 or 1 (shocker)
 
-if its a 0, it means dont swap this key with anything, its useless as this only occurs once
+if its a 0, it means don't swap this key with anything, its useless as this only occurs once
 
 Or
 
@@ -736,15 +696,15 @@ lets say i have 3 pixels: pixel a (value 200, occurs twice), pixel b (value 10, 
 
 *im trying to cover edge cases so this might be weird explanation*
 
-the decoder will read pixel a (200) and then check the bitset for if it has been updated (it hasnt as its the first pixel)
-the decoder will then check the next bit since it hasnt been updated.
+the decoder will read pixel a (200) and then check the bitset for if it has been updated (it hasn't as its the first pixel)
+the decoder will then check the next bit since it hasn't been updated.
 In this example we will get a 1 (update the key for 200)
 the following data will tell it what key to update to
 
 it'll probably be in the chunk kind of setup so like this
 (000) *1 bit* 1 *swap the keys 1 and 255*
 
-The encode will decide which key goes where based on inital size and data frequency
+The encode will decide which key goes where based on initial size and data frequency
 
 then the decode will swap the data in the LUT
 
@@ -756,12 +716,12 @@ then it will read pixel C; (since Pixel C occurs the same frequency as pixel A, 
 it will read the 0 see that it has not been assigned
 and then check for the next data to see if it should switch
 
-Here: we dont want to label everytime that we dont want to switch the key
+Here: we don't want to label everytime that we don't want to switch the key
 so we say Yes, we should change the key (1)
 and then set the new key value to 0 (the same as before)
 
-this will update the bitset and say hey, this has been updated, dont look to change it
-and so we dont have to store that extra info
+this will update the bitset and say hey, this has been updated, don't look to change it
+and so we don't have to store that extra info
 
 
 I could also do this with the indexes actually
@@ -769,16 +729,16 @@ I could also do this with the indexes actually
 Ok, one of my main issues now is the idea for corruption of a file
 one potential solution is a block-sync header
 so the decoder would read the first block length and then jump to the next part to check for that same header, if its there, that block is not corrupted in size
-then itll run through the block to grab the data
+then it'll run through the block to grab the data
 
-and then i could also have a multi-chunk save point kind of so every 5-20 chunks (will be set so its deterministic) theres a parity bit that says hey (1: this should sum to an odd, 0: this should be even)
+and then i could also have a multi-chunk save point kind of so every 5-20 chunks (will be set so its deterministic) there's a parity bit that says hey (1: this should sum to an odd, 0: this should be even)
 and if that is wrong then we know that sub-block is wrong
 
 since an index could also be an error maybe add a starting index in the header for a new byte-block
-thats a lot of overhead though so probably not
+that's a lot of overhead though so probably not
 
 
-I realized that if i have an error, it could misset the lazy rebuilt LUT so it'd probably better to just cut out the image after that point
+I realized that if i have an error, it could wrongly set the lazy rebuilt LUT so it'd probably better to just cut out the image after that point
 additionally, since my data is built on corners, if i have missing corner information it could poison a corner block
 so i'd have to delete any of those when its missing data
 
@@ -817,14 +777,14 @@ time to test these 800+ new lines and 8+ new classes
 im going to do my best to test them in isolation but...
 we'll see how that goes
 
-im coding unit tests first becaus im scared...
+im coding unit tests first
 
 
-I do need to add in the bitset boundaries so im not even done yet...
+I do need to add in the bitset boundaries
 
 
 Ok, there actually was an issue in the NeighborScan that would have sorted everything wrong!
-It's all thanks to the test! (i really hate coding tests)
+It's all thanks to the test!
 but basically i found that it always prioritizes higher isolated indexes in the shape-union rather than lower ones
 
 next found issue in the neighborScan:
@@ -832,26 +792,26 @@ the cardinal maps have duplicates
 so ill probably change it to an arraylist that already sized and then put sets in it
 I could also use my new best friend the bitset with the same width and only flip bits that i need to
 
-ok i fixed it, basically the issue was thati had multiple and i only wanted one
+ok i fixed it, basically the issue was that i had multiple and i only wanted one
 so i just did my array of bitsets idea *since it'd probably be faster than an array of sets*
 
 
 5/3/26:
-pushed the old stuff, +1300 btw
+pushed the old stuff
 
 currently adding more unit tests for my stuff
 so Far, I've found that my convex corner count is incorrect
 
 
 5/4/26:
-I can definitley compress the tests into a smaller size using other functions but thats not my main priority right now
+I can definitely compress the tests into a smaller size using other functions but that's not my main priority right now
 Ideally i could compress the assertAll's into different functions but idk how that'd work
 
 
-I just realized I lwk forgot to finish the hole function so it finds everything but doesnt actually set it because im a lil stupid
+I just realized I forgot to finish the hole function so it finds everything but doesn't actually set it
 "shapeHolesBasedOnStart" is just initialized and never updated
 
-Ok, while i was coding it i kind of ran into some issues where basically i wasnt sure how to do it
+Ok, while i was coding it i kind of ran into some issues where basically i wasn't sure how to do it
 so i just made the count total also store an array of all roots
 where i then just iterate over that to see if a root is surrounded
 if so index its parent to the left (since the corner is always the up-left most pixel)
@@ -860,19 +820,18 @@ and it cant be zero since i have it where if its touching the edge then its auto
 
 Man is it annoying to check if i made a mistake or the computer did
 *most of the time its me*
-that must mean im great at coding... right...
 
 I'm going to push this since i have all the tests for Image -> ChunkedImage done
 
 
 5/5/26:
-NOTE: it might be better logically speaking to do a color channel all the way through and then make it into an image since i wouldnt have to wast stuff on making a chunkedImageRep
+NOTE: it might be better logically speaking to do a color channel all the way through and then make it into an image since i wouldn't have to wast stuff on making a chunkedImageRep
 
 time to work on chunked image -> compressed image
 :C
 
-Silly me miswrote the PixelChunk testing initialization so the convexcorners were set to the startingIndex
-my code for the rectangle vs corner heuresitc had (long) instead of (double) so it almost always resulted in 0; giving wrong answers
+Silly me miswrote the PixelChunk testing initialization so the convex corners were set to the startingIndex
+my code for the rectangle vs corner heuristic had (long) instead of (double) so it almost always resulted in 0; giving wrong answers
 
 5/7/26:
 ok issue found!
@@ -881,23 +840,20 @@ but it could be left or right; or up or down
 so i'd have to check that
 i could probably make it so that it only stores
 right and down
-and then the math wouldnt need another if statement
+and then the math wouldn't need another if statement
 
 So i will have to modify my default data and other tests :C but it should be more space and time efficient so
 
-I also realized I didnt even have a test for the Static Chunk so...
+I also realized I didn't even have a test for the Static Chunk so...
 
 
-It was super weird figuring out what was rong
+It was super weird figuring out what was wrong
 basically the -1 error return was bugging out so i had to do a new calculation for it
 and the inverse of the java return ahd to be changed for positive vs negative direction
-but wasnt too bad all things considered
-
-5/7/26:
-i have the APES test next friday so no or very little weekend coding :C
+but wasn't too bad all things considered
 
 5/8/26:
-Tested the uniform image and their rectangle representatices, had do change a few calculations around and removed a dumb index calculation when i could just do PC.startingIndex
+Tested the uniform image and their rectangle representatives, had do change a few calculations around and removed a dumb index calculation when i could just do PC.startingIndex
 
 Silly me had the rectangle calculations had != but i needed < in case it expanded further than it
 Cool, all the base Rectangle and Square calculations work
@@ -907,32 +863,21 @@ because its obviously not good to make a new int[][] each time
 so i was thinking have a preprocessed bitset where it checks that for when a blockage is within the range of the found rectangle
 
 
-I've changed my mind recently, i don't think i'll make a website (unless one of my hbs does it)
-instead i'll just make it a CLI that you drag an image onto a bat file and it'll encode and decode it
-maybe i'll include the chaos monkey and image subtraction python files
+I've changed my mind recently, i don't think I'll make a website (unless one of my hbs does it)
+instead I'll just make it a CLI that you drag an image onto a bat file and it'll encode and decode it
+maybe I'll include the chaos monkey and image subtraction python files
 Or i could just code those in java and add them to the CLI
 
 5/16:
-yipppeeee!
-took my apes test, it was brain dead easy
-so if i dont get a 5 im lwk gonna be mad
-got a 1470 on my SAT sadly so i gotta retake it
-but i dint really study math so ill do that this time
-730RW/740M split
-
 now time to make that bitset thing
 cool i coded it with a few issues determining some weird stuff like
 an off by one issue (why are there so many of these, like geez)
 and then just figuring out the logic itself was kinda weird
 
-Thinking about it, i can't just set the starting index to the location of the pixel chunk because it could be cut out so i'll have to calculate it
+Thinking about it, i can't just set the starting index to the location of the pixel chunk because it could be cut out so I'll have to calculate it
 
 Now, based on all the test
-IN THEORY!!!
-it works
-
-but lets be so fr rn
-ts is NOT gonna work first try
+in theory it works, but is it really going to work...
 
 5/17:
 ok, it "worked" right like the calculations seem correct
@@ -943,7 +888,7 @@ only square 2 is seen as having a hole since square 3 is encompassed by it
 HOWEVER
 square 2 is a hole in square 1 but the multiple bounds is the issue
 
-basically i need to remove if a shape is a hole from the perimiter count i guess
+basically i need to remove if a shape is a hole from the perimeter count i guess
 it's kind of a topological deconstruction of the shapes from the innermost shape
 
 
@@ -953,11 +898,11 @@ so maybe i should research how a hashmap works and make a primitive one
 Ok, the first issue i hit with the topological thing was out of bounds indexes because i forgot about those
 the second one seems to be that it's miscalculating holes now
 
-oh my god its freaking beautiful
+its beautiful
 its a simple 1280x1280 checkerboard but it correctly compresses it into the squares
 Its hard to visually check if the paeth is right but it does compress that really well too
 
-its alive! or smth bruh
+its alive! or whatever the software equivalent is
 
 OK
 new issue alert
@@ -966,10 +911,8 @@ i think i'm losing the isolated indexes values somewhere
 Isolated Indexes:
 [1311744, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 
-which obviously doesnt make sense
+which obviously doesn't make sense
 it could be a trailing zeros issue
-hmmm
-:thinking:
 
 It looks like its something with the parallel sorting for the values and indexes
 yeah, it was a pretty simple issue
@@ -979,70 +922,69 @@ so it was just overriding everything basically
 it's all good now!
 
 Next issue, the corresponding values are all 0's and its in a different spot so ill have to check the chunkImage method
-I lied, it was actually fine im just not the brightest and was using the wrong image for testing
+I lied, it was using the wrong image for testing
 I'm going to push this as a save and then work on the visualizer for everything
 
 looks like that same 8k image is taking like 2+ minutes again which is very sad
 So we'll have to find some cool optimizations ig
 
-the good thing is it looks like my ram usage isnt passing 3GB (which is a lot yeah but it's way better than earlier)
-idek what could be using most of the ram
+the good thing is it looks like my ram usage isn't passing 3GB (which is a lot yeah but it's way better than earlier)
+i don't even know what could be using most of the ram
 maybe i have a ton of useless objects somewhere
 
 the Lenna image took ~11s which is not great
 it is a complex image
-but its only a 512x512 which isnt the best
-ideally its <1 second but itdk if that can happen with all of this
+but its only a 512x512 which isn't the best
+ideally its <1 second but im not sure if that can happen with all of this
 so im shooting for 2-3s and less optimally 5s
-but most definitley sub 10
+but most definitely sub 10
 
 the flag processing and shaping seems to have increased in time
-I assume this is probably from the java autoBoxxing with my parallel sort but idk
+I assume this is probably from the java autoBoxing with my parallel sort but idk
 
 and then obviously the actual calculations take a while, but probably too long tbh
 
-I'm looking at visualVM and the CPU is at like 10-15% which is interesting ebcause that should be the main bottleneck
+I'm looking at visualVM and the CPU is at like 10-15% which is interesting because that should be the main bottleneck
 but im getting like 12000 long[] objects
-so my guess is im making new bitsets in a loop somewhere and thats no bueno
+so my guess is im making new bitsets in a loop somewhere and that's not good
 i should just clear them and do that
-that would also screw with the GC so thats probably the main issue
+that would also screw with the GC so that's probably the main issue
 it also looks like there are a lot of flip and set calls
-which does make sense as thats one of the main things
+which does make sense as that's one of the main things
 
 Based on VisualVM my RAM usage was closer to 300MB
-so i must have some other Java process running or Idea is doing some bs
+so i must have some other Java process running or Idea is doing something
 I lowered it to 120MB of RAM by changing the BitSet allocation area
 so clearly that was a pretty big issue; 180MB of long[]
 
 what im seeing now as the issue is the CPU majority of the time is waiting
-so i assume thats because of cache misses or something
+so i assume that's because of cache misses or something
 
 
 In the RectangleCreator i do have to still update the bitset to the current shape...
 which iterates over the whole image
-so thats probably the main bottleneck lwk
+so that's probably the main bottleneck
 
-i should probably make like buckets that hold the location of each shape so i can just iterate over that instead
+i should probably make buckets that hold the location of each shape so i can just iterate over that instead
 do that during area calculation and then do .length or .size instead
 
 Ok im going to push and save this before I try to mess with the BitSet stuff because that might be a little weird
 
 5/18:
-it looks like the perimiter holes and continuity are also pretty slow so im going to try and fix that
+it looks like the perimeter holes and continuity are also pretty slow so im going to try and fix that
 looks like i was forgetting to use the parentpixles[index] and was doing find() instead which is way less efficient
 that shaved off about half a second actually which is amazing
-the cpu usage is up though so thats good
+the cpu usage is up though so that's good
 
-wait i think for the hole and perimiter calculator, i could just do the left and top
+wait i think for the hole and perimeter calculator, i could just do the left and top
 and then add it to both shapes
 which would be half the if statements
 half the function calls
 etc
 it has a lot of edge cases and i might just put it into finalize anyway so it shouldn't matter
 i did fix some of the excess calls on arrays so it should be faster
-looks like its ~100ms faster which is good i presume
+looks like its ~100ms faster which is good
 it does seem like the neighborScan is taking way too long ~2s
-but idk how to lower that tbh
 
 removed a lot of the excess calls to IndexCalc and Reverse
 so a lot of multiplication and division should be skipped
@@ -1052,18 +994,15 @@ that cut off 300ms which is good
 Index in image has 3 million calls so i might want to remove that... it only took 180ms (still too much) but that does mean its pretty good
 now there are no calls to it so that removes a ton of overhead and get the NeighborScan <2s for the Lenna Image
 
-to my incredible suprise
+to my incredible surprise
 the creator's longest thing is self-time
-which is absolutley crazy
+which is great news
 i figured it'd have to be the calculating or smth
 
-holy moly
 it's literally from that bitset initialization
-thats killing everything
-holy crap
-so that's genuinley my main issue
+so that's my main issue
 
-these 6 damn lines bro
+these 6 lines are the issue
 ```
 for (int currentPixelIndex=0; currentPixelIndex<raw.length; currentPixelIndex++) {
             int shapeID = raw[currentPixelIndex];
@@ -1077,7 +1016,7 @@ for (int currentPixelIndex=0; currentPixelIndex<raw.length; currentPixelIndex++)
 
 5/19/26:
 ok i made it so I have each index of the shape so i can just loop over that and set it
-it doesnt stop the main issue of having to set everything so i do still need to fix that
+it doesn't stop the main issue of having to set everything so i do still need to fix that
 but it should be way faster still
 
 ok it ran the Lenna image in 6 seconds total *according to the profiler* 700ms according to my print statements without the profiler
@@ -1088,9 +1027,8 @@ so im going to revert it section by section to test any issues
 the issue was i did a silly and stored the index of the location instead of the actual location, easy fix so its all good
 I changed the .flip() to just the .set the whole thing which should be more optimal and then just cleared the stuff
 
-i genuinley have no idea what i just did
+i have no idea what i just did
 it worked perfectly before i changed the .flip to .set and i got a out of memory error...
-im so dumb :C
 i forgot to change it to clear instead of set :C
 
 At least i realized there was a "memory leak" though beforehand
@@ -1098,26 +1036,26 @@ the 8k drawing still takes over 2 minutes to compress which is really weird
 i must have an O(N^2) function somewhere or a really large N coefficient
 
 When i flip the BitSet so that a 0 means unprocessed and a 1 means unprocessed
-I dont actually need to label anything since the shapes themselves already have the bounds in the edgemap
+I don't actually need to label anything since the shapes themselves already have the bounds in the edge map
 so its perfect
 all i have to do is clear it and im good
 
-I sampled a 5k? image (5k x 3720) of a landscape and the BitSet .set() function is genuinley so high its clearly the issue
-the other issue is the hole and perimiter which takes like 8 seconds
+I sampled a 5k? image (5k x 3720) of a landscape and the BitSet .set() function is so high its clearly the issue
+the other issue is the hole and perimeter which takes like 8 seconds
 but out of the 178 seconds it took to process, ~130 were the BitSet.set()
-so clearly that loop is not good bro
+so clearly that loop is not good
 
-Woah ok
+ok
 i changed it so instead of it setting everything everytime, it just iterates over the shape that it processed and resets those
-that saved a solid 140 seconds on the 5K image so clearly thats the issue here
-which 30 is still too long so i'll flip it but its a good temporary fix while i wait to verify the data
+that saved a solid 140 seconds on the 5K image so clearly that's the issue here
+which 30 is still too long so I'll flip it but its a good temporary fix while i wait to verify the data
 
-I realized it doesnt even matter if the shape data isnt continuous since i want everything to be 1 anyway so i can just set form the start to the end
+I realized it doesn't even matter if the shape data isn't continuous since i want everything to be 1 anyway so i can just set form the start to the end
 now its about 26 seconds for the 5k image
 *still too long, but way better*
 
 
-The RAM is spiking so i lwk might need to figure that out again im guessing its pecause of all the stupid objects like CornerPoint and RectangleRepresentative
+The RAM is spiking so i might need to figure that out again im guessing its because of all the objects like CornerPoint and RectangleRepresentative
 *specifically for the 5K image so*
 it hits like 8GB of RAM so
 might still need to fix that
@@ -1128,7 +1066,7 @@ so
 it would seem that i need to do something similar to the BitSet and initiate it once then just reuse it
 I just figured the GC would clean it up once the function ends but i guess not
 
-Apparently theres something called like an array arena or smth and its perfect and looks relatively easy to code tbh
+Apparently there's something called like an array arena or smth and its perfect and looks relatively easy to code tbh
 
 5/20/26:
 The actual is the amount of IntArrayLists i make form the shape union find so ill have to slim that down
@@ -1136,29 +1074,29 @@ The actual is the amount of IntArrayLists i make form the shape union find so il
 5/22/26:
 OK, im recoding it by making it just 2 arraylists as the neighbor and the owner
 then ill group it with a multi stream pass
-It looks like I genuinley just forgot about it not being on the same row i guess
+It looks like I just forgot about it not being on the same row i guess
 Instead of doing that InSameRow check i could just do a mask and then add the flag i guess
 
 Originally i was accidentally going to skip any neighbors in the top row so good thing I saw that and added a preliminary loop
 
 5/23/26:
-dude what is going on
-this new code is like crashing out
+what is going on
+this new code is crashing out
 i have literally no idea whats wrong
 
 OK, I KNOW its something with the out of bounds but idk what specifically
 
 5/24/26:
-bruh i got it working but its just like 10x slower than the original
-im guesiing its something to do with hardware prefetching since the other one is very linear
+i got it working but its just like 10x slower than the original
+im guessing its something to do with hardware prefetching since the other one is very linear
 but idk
 
 OK, im going to try and stick with the old format but just make it better somehow
 switching the ArrayList remove to a swap and decrement the max value already improves it
 
-the O(N) functions are still being slower so idk whats going on bro
+the O(N) functions are still being slower so im not sure whats going on
 
-OK i realized this perimiter stuff is lwk wrong
+OK i realized this perimeter stuff is wrong
 like
 imagine i have this
 
@@ -1189,17 +1127,15 @@ Do B and C touch?
 Yes: 1 hole
 No: 2 holes
 
-yknow
 it'll be way faster since its just a raster scan
-and i dont need to track so much garbage data
-so i'll code that tomorrow or later
-I need to do some prep for other
+and i don't need to track so much garbage data
+so I'll code that tomorrow or later
 
 5/25/26:
 the only issue is im not actually sure how ill store that
 
 
-I added an if statement for processing shapes so that if the area is less than 5 then it doesnt actually try to compress it
+I added an if statement for processing shapes so that if the area is less than 5 then it doesn't actually try to compress it
 that cut down on a ton of time
 
 the main barrier is still the hole processing but i do think ive found a solution
@@ -1210,21 +1146,20 @@ and a "first" seen map
 
 i guess a 4th for a global enclosure map
 
-and then i think itll actually be fast enough once i change the BitSet logic so itll be perfect for the encoding tests
+and then i think it'll actually be fast enough once i change the BitSet logic so it'll be perfect for the encoding tests
 
 It should also count those ones like before
 the goal for file size is beat png for pixel art tbh
-i would like it to beat it on average but idk if thats gonna happen
-im just a little high schooler after all
+i would like it to beat it on average but idk if that's gonna happen
 
 NOTE: make a new getTotalShapeCount() that returns the size of processed shapes
 
 5/26/26:
-that one won't work because its hard to implement for one and I think there was a structural flaw but i dont remember it
+that one won't work because its hard to implement for one and I think there was a structural flaw but i don't remember it
 
 So New idea, basically i make a bounding box of the shape, run a DSU on it.
-if a shape touches the edge, its killed and removed from the data
-if the shape doesnt and its not the original shape, its a hole
+if a shape touches the edge, its removed from the data
+if the shape doesn't and its not the original shape, its a hole
 that should be way faster and more ram efficient too
 for this new version, i only need to check shapes with an area >7
 since the smallest a shape could be with a hole is
@@ -1234,23 +1169,20 @@ ABA
 AAA
 which has 8 As so
 
-NOTE: there is a flaw in the RectangleCreator as it makes a ton of new objects, primitive flattening would be better since hte GC is so lazy
+NOTE: there is a flaw in the RectangleCreator as it makes a ton of new objects, primitive flattening would be better since the GC is so lazy
 
 6/23/26:
-Holy time skip am i right
+Haven't worked on this in a while clearly
 I'm going to stop working on optimization as it clearly is not being nice to me and i should actually finish it even if it takes a while
 I'll start working on the encoder and then the decoder after figuring out file structure!
-I have some other things to work on like classes, internship, scouts, and fbla nats
-But hopefully i can work on it when im back from those
 
 6/28/26:
-Nationals are tomorrow but after that im free as a bird so
 I need an escape code for the chunks so im thinking the (000) prefix for overflow
-and then (111111111) prefix since theres no way ill need a 2^512 delta
-the issue then is either how do i escape the raw colors since they dont have that overflow
+and then (111111111) prefix since there's no way ill need a 2^512 delta
+the issue then is either how do i escape the raw colors since they don't have that overflow
 or how do i make a distinction between them
 
-I had this prefix map but i dont remember what its for, i remember it being good but ill have to delete it because i dont remember why or how i'd use it
+I had this prefix map but i don't remember what its for, i remember it being good but ill have to delete it because i dont remember why or how i'd use it
 guess i should've written that down huh
 ok i changed it to unary with a similar format
 
@@ -1265,20 +1197,15 @@ corner fill:
 [value, delta x1, delta y1, delta x2, delta y2, etc.]
 
 corner override (corner fill sends an escape then a 1):
-(delta x reltaive to corner origin, delta y, {chunk data *could be raw or rect or another corner}, delta x relative to prev, delta y, {same thing}) ESCAPE
-
-7/27/26:
-classes suck dude.
-i think i can finish it by admissions.
-i also need to do sat studying but i think the start of school before my de classes start will be perfect to work on both
+(delta x relative to corner origin, delta y, {chunk data *could be raw or rect or another corner}, delta x relative to prev, delta y, {same thing}) ESCAPE
 
 7/30/26:
 I got the metadata code working, time to test it!
-It seems that there are 4 random extra bytes and i have no clue what they could be
+It seems that there are 4 random extra bytes and i don't know exactly why, but im looking into it
 
 7/31/26:
 it looks like my flushRemaining() function fills the int buffer rather than to the next byte
-I was incorrect it was acutally because i was passing a byte[4] with a set size rather than byte[channels.length]
+I was incorrect it was actually because i was passing a byte[4] with a set size rather than byte[channels.length]
 causing there to be 3 empty bytes as 0x00
 metadata Done!
 
@@ -1314,10 +1241,10 @@ counts[1] * 1 (0 is 1 bits) [extra bits] + counts[1] * (value length, 2) = 10 + 
 total here is 1330, so its not preferred
 
 thus the preferred value is [000,001,111] -> (0,10,110). After this check, the same thing happens but the 001 is set as
-the base so its shifted upwards to 010 and then adding anothe [000,001,010,111] is also checked
+the base so its shifted upwards to 010 and then adding another [000,001,010,111] is also checked
 
 8/4/26:
-OK, i think theres an issue in the first rectangle test so im going to try and break it down (this is a 20x20 yellow square)
+OK, i think there's an issue in the first rectangle test so im going to try and break it down (this is a 20x20 yellow square)
 
 	// Offset 0x00000000 to 0x00000011
 	0x3C, 0x4D, 0x41, 0x58, 0x00, 0x03, 0x00, 0x14, 0x00, 0x14, 0x70, 0xFF,
@@ -1329,7 +1256,7 @@ OK, i think theres an issue in the first rectangle test so im going to try and b
 0x00, 0x14 = height (20)
 0x70 = flag (01110000) *no grayscale but maximum alpha, comes from a png
 0xFF, 0xF2, 0x00 = Initial Colors (255 R, 242 G, 0 B)
-0x0E, 0x61, 0x00, 0x00 = checksum (i assume this is right, im not verifying that sicne its a java code so i hope its right)
+0x0E, 0x61, 0x00, 0x00 = checksum (i assume this is right, im not verifying that since its a java code so i hope its right)
 
 (METADATA looks good)
 this next part i think is wrong
@@ -1338,7 +1265,7 @@ this next part i think is wrong
 	0x00, 0x00, 0x00, 0x0C, 0x25, 0xA8, 0x05, 0x14, 0x02, 0xAE, 0x00, 0xE7,
 	0x02, 0xAE, 0x00, 0xE7, 0x02, 0xAE, 0x00, 0xE7
 
-0x00, 0x00, 0x00, 0x0C = Channel Data Byte Count (12 bytes) *correct (doesnt include the hash)
+0x00, 0x00, 0x00, 0x0C = Channel Data Byte Count (12 bytes) *correct (doesn't include the hash)
 0x25 = 0010 0101 (first 4 bits = unary count (2), second 4 bits equals the first value (5)) *matches my print statements
 0xA8 = 1010 1000 (first 4 bits = second unary value (ESCAPE here, 10), second 2 bits = starting OPCODE (10, Rectangle), next bit is a prefix (0 for 5 bits), next bit is the start of a color (0)
 0x05 = 0000 0101 (first 4 bits = the rest of the color value (0), 5th bit = prefix (0 for 5 bits), 6-8th bits = start of a value (the width))
@@ -1373,12 +1300,12 @@ OK, this is it after changes
 0xA8 = 1010 1000 (first 4 bits = second unary value (ESCAPE here, 10), second 2 bits = starting OPCODE (10, Rectangle), next bit is a prefix (0 for 5 bits), next bit is the start of a color (0)
 0x05 = 0000 0101 (first 4 bits = the rest of the color value (0), 5th bit = prefix (0 for 5 bits), 6-8th bits = start of a value (the width))
 0x14 = 0001 0100 (first 2 bits = the rest of the width (20, 10100), 0 is a prefix (5 bits), next 5 bits = height (20))
-0x02, 0xAE, 0x00, 0xE7 = the integirty checksum (again, not checking)
+0x02, 0xAE, 0x00, 0xE7 = the integrity checksum (again, not checking)
 
 
 I just added like 600ish lines of code to detect ownership and whatnot and it worked first try...
-I dont believe this at all, there has to be smth wrong
-ok, im going to break EVEYRTHING down in this first simple test
+I don't believe this at all, there has to be smth wrong
+ok, im going to break EVERYTHING down in this first simple test
 Quick Issues I saw (not channel related somehow): the tail seek is off by 1 and by the channel length
 
 unsigned char ucDataBlock[85] = {
@@ -1409,11 +1336,11 @@ TAIL:
 0x00, 0x00, 0x00, 0x12 = R channel seek (18th byte is starting, true)
 0x00, 0x00, 0x00, 0x1F = G channel seek (31st byte is starting, true)
 0x00, 0x00, 0x00, 0x2C = B channel seek (44th byte is starting, true)
-0x00, 0x00, 0x00, 0x00 = Y channel seek (0th byte means null because thats where metadata is, true because no gray channel here)
+0x00, 0x00, 0x00, 0x00 = Y channel seek (0th byte means null because that's where metadata is, true because no gray channel here)
 0x00, 0x00, 0x00, 0x00 = A channel seek (same as above, true because there is no alpha channel)
 0xBB, 0xAC, 0x04, 0x8A = Should be the Adler32 hash for the whole file (again, not checking)
-NOTE: above is probably wrong because i forgot i need to actually stream this through the bitwriter (EDIT: i fixed it and it looks right now)
-0x4D, 0x41, 0x58, 0x21 = MAX! (file end signautre)
+NOTE: above is probably wrong because i forgot i need to actually stream this through the bit writer (EDIT: i fixed it and it looks right now)
+0x4D, 0x41, 0x58, 0x21 = MAX! (file end signature)
 
 BREAK DOWN:
 0x25 = 0010 0101 (first 4 bits is unary length, 2) (second 4 bits is first table mapping, 0 -> 5 bits)
@@ -1425,7 +1352,7 @@ Means a rectangle of size 20 with paeth value 0
 using the initial value we get a 20x20 square of 255, 242, 0
 
 
-I realized I havent even implemented the value swapping so I might try to figure that out in like a V2
+I realized I haven't even implemented the value swapping so I might try to figure that out in a V2
 
 
 
@@ -1453,21 +1380,20 @@ says it ends at 6th bit
 ok there was an issue in displaying the starting assemble, i was at the wrong location
 
 8/7/26:
-I keep forgetting to right in here, but theres been a lot of issues
-im basically duct-taping everything together so now im trying to make it better, thats the reason for the commit
+I keep forgetting to write in here, but there's been a lot of issues
+im basically duct-taping everything together so now im trying to make it better, that's the reason for the commit
 right now im assuming one of my values is being read as zigzag when its not as its going from 20 -> 10
 yeah, i was writing locations wrong and my logic was inverted on accident so only if it was the last one would it read it as zigzag
 
 ok, after fixing that, i got it to work perfectly with the yellow square image os now im going to try the cross image (rects and isolated) to test op code switching
-somehow the escape stuff (rect -> raw -> rect) worked first try so im really scared as to whats going on.
-i tested it and the overflow also just worked first try...
-this is very suspicious
+somehow the escape stuff (rect -> raw -> rect) worked first try.
+i tested it and the overflow also just worked first try... weird
 
 ok thank goodness there was an error while parsing the corner data
 
 NOTE: OK, technically speaking, the deltaY of the corner data does not need to be zigzag encoded, and as such, it would be smaller
 
-i ran into an error that happened earlier but im a genius and didnt write it down so now i have to resolve it again
+i ran into an error that happened earlier but i didn't write it down so now i have to re-solve it again
 :CCCCCCCCCCC
 
 basically i have 4 extra values being read
@@ -1478,22 +1404,21 @@ basically i have 4 extra values being read
 0x0000BB | Bit: 05 | Length: 11  [OP_RAW]       Paeth Value: -211
 
 which causes the rest of the file to be off and it to get an EOF error only by exactly a byte tho so idk whats wrong
-ok yeah, theres a desync in reading somewhere because theoretically it should end with 0 bits remaining but it ends with -8 so it overshoots 8
+ok yeah, there's a desync in reading somewhere because theoretically it should end with 0 bits remaining but it ends with -8 so it overshoots 8
 
 8/10/26:
-its really weird icl theres some issue in the bit parsing but i really dk what, i fixed the original issue, but its till off by 8 bits
-i literally have no clue why this is off
-ive messed with so much stuff and theres just extra data for no reason
+its really weird there's some issue in the bit parsing but i really dk what, i fixed the original issue, but its still off by 8 bits
+I'm not exactly sure what's causing this...
+ive messed with so much stuff and there's just extra data for no reason
 
 ok well i found one issue being that overrides are written after in addition to as overrides
 and second i found that the hole tracking is wrong
-so thats just like amazing yknow
+so that's just like amazing
 
 ok, i fixed the shape thing mostly. Ill just have to add some code when constructing the image actually as a weird kind of after-process
 its still reading 2 extra bits when leaving the override though which is weird
 
 8/24/26:
-school started and stuff so i had to work on other stuff but im gonna try to manually make an override thing to see whats wrong
 
 
 unsigned char ucDataBlock[68] = {
@@ -1538,7 +1463,7 @@ Override data: RAW, (9,9): ?
 ok, it looks like its reading a bit ahead somewhere, nvm I just forgot about the overflow verification
 So it seems like its an issue in encoding then and not decoding
 
-I found the issue holy moly
+I found the issue
 ok basically since it goes to the next bucket, 9 bits for 510 overflows into the escape / overflow bucket of 10 bits
 
 OK, here's the sequel
@@ -1577,26 +1502,17 @@ Corner: 0,[(19,0),(-19,19),(19,0)]
 override data: [(9,9,255),(2,0,-255),(-2,0?)]
 
 8/26
-let me make some unit tests for these different things (i should've thought of this earlier... I'm disappointed)
+let me make some unit tests for these different things (i should've thought of this earlier...)
 man this shows me how much i need to update my code
 
 ok, I made a pure raw value data where its a 5x5 canvas
 
-ok, so im trying to get it to work but the adler calculaiton is wrong for some reason, my expected wasnt including a byte on accident
+ok, so im trying to get it to work but the adler calculation is wrong for some reason, my expected wasn't including a byte on accident
 currently it seems like the encoder is wrong because when I run my manual on the decoder its perfect
-the difference right now is the size, but diving into the payload, it matches most of the way through then suddently differs adding a random 0
+the difference right now is the size, but diving into the payload, it matches most of the way through then suddenly differs adding a random 0
 
 I have no clue how this is even possible but the disassembler is giving me the same results for 2 different byte arrays
-my guess is some overflow bug but idek since they're the same size
 this makes no sense
-im going to sleep
-
-
-9/18/26
-
-school is so busy rn
-holy moly
-i have work to do but want to try and fix this the best i can before i submit my applications
 
 
 10/9/26
@@ -1607,41 +1523,41 @@ lets start the refactor
 11/11/26
 ok i refactored most of it
 and im exclusively working on rectangles
-but holy moly it worked
+but it worked
 on complicated images...
 
 its actually so cool to see
-for some reason the config isnt working so theres like 2x1 rectangles but ill fix that
+for some reason the config isn't working so there's like 2x1 rectangles but ill fix that
 
 11/13
-I hghk have no idea how im supposed to do the adler while reading tbh
-since its bit-by-bit im not sure, ill figure that out later lwk...
+I have no idea how im supposed to do the adler while reading tbh
+since its bit-by-bit im not sure, ill figure that out later...
 
-accidentally forgot about the initial pixels so the output image is just the paeth lmao
+accidentally forgot about the initial pixels so the output image is just the paeth
 so my test image is just fully transparent
-oh i also need to implement the opaque so thats also probably an issue
+oh i also need to implement the opaque so that's also probably an issue
 
 now its just a black image which is correct
 now i gotta reverse-paeth it
 
 well, i got the yellow square to work!!!
-i just gotta make the rest of it work lmao, idk where the bugs are since theres no errors
+i just gotta make the rest of it work, not sure where the bugs are since there's no errors
 time to make some tests again!!!!
 
 11/14
-fixed a bug, theres some more issues tho gotta figure out what
+fixed a bug, there's some more issues tho gotta figure out what
 
 anyway
-i've lwk been thinking
+I've been thinking
 what if i encoded straight from chunks?
 it would remove a lot of the ram issues and the cpu-intense blocking needed
 basically you do boundary encoding
-and only do convex corners since theyre easily detectable
+and only do convex corners since there easily detectable
 basically you get the normal chunk data i get
 worst case, they are all isolated and you get practically a PNG
 best case, you can describe a big group of data with a few corners
 you could probably make some heuristic on complexity *similar to my rectangle and corner ones*
-I think like worst case would be like a sub-8 area shape needing 8 corners, any other value would have at least one pixel represented through the coreners
+I think like worst case would be like a sub-8 area shape needing 8 corners, any other value would have at least one pixel represented through the corners
 but idk
 i might have to look into this more once i fix my rectangle code
 since it would just be corner index + flags and you could structure it as a BST to make it easy to decode
@@ -1659,4 +1575,5 @@ I FIXED IT, IT WORKS, ITS ALIVE!
 I forgot to make the same fix in the rectangle code to the square code and that was literally the only issue
 
 12/24/26:
-Holy, i added the caching and its genuinley like 5x faster.
+i added the caching and its genuinely like 5x faster.
+* this is in reference to the rectangles.
