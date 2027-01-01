@@ -1577,3 +1577,8 @@ I forgot to make the same fix in the rectangle code to the square code and that 
 12/24/26:
 i added the caching and its genuinely like 5x faster.
 * this is in reference to the rectangles.
+
+1/1/27
+I realized what was wrong with the corner implementation.
+Basically I was overcomplicating it and adding ownership and overrides when literally none of that is needed
+So what I need to do is remove all of that and theoretically, that should drop the ram a ton.
