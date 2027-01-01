@@ -68,12 +68,15 @@ Run with `-h` for all flags, or `-c` for configuration options.
 
 ## Benchmarks
 
-|                     Image                      |    PNG Size     |    QDC Size     | QDC vs. PNG | Image Dimensions |
-|:----------------------------------------------:|:---------------:|:---------------:|:-----------:|:----------------:|
-|    [Yellow Square](docs/yellow_square.png)     |   `125 bytes`   |   `85 bytes`    |    -32%     |     20 x 20      |
-|            [Hi Image](docs/hi.png)             |   `205 bytes`   |   `254 bytes`   |   +23.9%    |     20 x 20      |
-| [Screenshot of Code](docs/code_screenshot.png) | `53,043 bytes`  | `77,626 bytes`  |   +46.3%    |    873 x 427     |
-|        Lenna (omitted due to copyright)        | `473,831 bytes` | `531,295 bytes` |   +12.1%    |    512 x 512     |
+|                      Image                       |    PNG Size     |    QDC Size     | QDC vs. PNG | Image Dimensions |
+|:------------------------------------------------:|:---------------:|:---------------:|:-----------:|:----------------:|
+|     [Yellow Square](docs/yellow_square.png)      |   `125 bytes`   |   `85 bytes`    |    -32%     |     20 x 20      |
+|             [Hi Image](docs/hi.png)              |   `205 bytes`   |   `254 bytes`   |   +23.9%    |     20 x 20      |
+|  [Screenshot of Code](docs/code_screenshot.png)  | `53,043 bytes`  | `77,626 bytes`  |   +46.3%    |    873 x 427     |
+| [Cake Pixel Art](docs/pikura-cake-pixel-art.png) | `70,606 bytes`  | `59,136 bytes`  |   -17.2%    |   1920 x 1707    |
+|         Lenna (omitted due to copyright)         | `473,831 bytes` | `531,295 bytes` |   +12.1%    |    512 x 512     |
+
+*The cake pixel art is courtesy of [Pikurā on Pixabay](https://pixabay.com/illustrations/cake-dessert-food-pastry-delicious-9126296/)*
 
 Decoded images were compared against their source images using pixel-wise subtraction to verify lossless reconstruction.
 
@@ -170,6 +173,10 @@ where I could. What I learned most is that I really like low-level work, and
 it has made me far more interested in computer engineering. The most enjoyable part
 was watching the decoder take what looks like random
 bits, basically just one huge number, and turn it back into an image.
+
+Additionally, a push to trtansition to the codec was pixel art. I saw that they had
+a relatively large file size for how simple some of them could be and felt that it could be made way smaller.
+As a result I focused on spatial compression through rectangles and similar items.
 
 ## License
 
